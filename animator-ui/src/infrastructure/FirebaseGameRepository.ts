@@ -36,7 +36,10 @@ export class FirebaseGameRepository implements GameRepository {
   }
 
   async updateGameState(gameId: string, status: GameStatus, trackInfo: TrackInfo | null = null) {
-    const updates: any = { 'data/status': status };
+    const updates: any = {
+      'data/status': status,
+      'data/showFullLeaderboard': false
+    };
     if (trackInfo) {
       if (trackInfo.startTime) updates['data/startTime'] = trackInfo.startTime;
       if (trackInfo.answer) updates['answer'] = trackInfo.answer;
@@ -194,5 +197,31 @@ export class FirebaseGameRepository implements GameRepository {
         await update(playersRef, updates);
       }
     }
+  }
+
+  async syncPlayerRanks(gameId: string, ranks: Record<string, { rank: number; rankChange: number }>) {
+    const playersRef = ref(db, `games/${gameId}/players`);
+    const snapshot = await get(playersRef);
+    if (snapshot.exists()) {
+      const players = snapshot.val();
+      const updates: any = {};
+      for (const [playerId, info] of Object.entries(ranks)) {
+        if (!players[playerId]) continue;
+        if (players[playerId].rank !== info.rank) {
+          updates[`${playerId}/rank`] = info.rank;
+        }
+        if (players[playerId].rankChange !== info.rankChange) {
+          updates[`${playerId}/rankChange`] = info.rankChange;
+        }
+      }
+      if (Object.keys(updates).length > 0) {
+        await update(playersRef, updates);
+      }
+    }
+  }
+
+  async setProjectorLeaderboard(gameId: string, show: boolean) {
+    const gameRef = ref(db, `games/${gameId}`);
+    await update(gameRef, { 'data/showFullLeaderboard': show });
   }
 }

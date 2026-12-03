@@ -2,19 +2,21 @@ import { watch, computed } from 'vue';
 import { useGameStore } from '../general/stores/game';
 import { useMusicStore } from '../general/stores/music';
 import { usePlayerStore } from '../general/stores/player';
+import { useUiStore } from '../general/stores/ui';
 import { animatorService } from '../../../services/animatorService';
 import { musicManager } from '../../../services/music/MusicManager';
 import { Track } from '../../../services/music/MusicProvider';
 import { getServerTime } from '../../../firebase';
 import { useDialog } from '../general/useDialog';
 import { useI18n } from 'vue-i18n';
-import { useGamePlayers } from './useGamePlayers';
+import { useGamePlayers, hasPlayerAnswered, syncResponseOrder } from './useGamePlayers';
 import { localBackendService } from '../../../services/localBackendService';
 import { isInfiniteDuration } from '../models/Game';
 
 const { gameId, status, gameSettings, nextTrackInfo, currentStartTime } = useGameStore();
 const { selectedTrack, playedTracks, localTracks, musicProgress, musicTimeLeft, currentTrackDuration, trackEnded } = useMusicStore();
-const { pressedBuzzer, players } = usePlayerStore();
+const { pressedBuzzer, players, responseOrder } = usePlayerStore();
+const { isProjectorLeaderboardVisible } = useUiStore();
 
 
 let hasMusicStopped = false;
@@ -91,6 +93,7 @@ export function useGameMusic() {
       }
       
       status.value = 'playing';
+      responseOrder.value = [];
       const delay = 3000;
       const startTime = getServerTime() + delay;
       currentStartTime.value = startTime;
@@ -151,7 +154,9 @@ export function useGameMusic() {
   };
 
   const stopMusic = async () => {
-    await musicManager.pause();
+    if (gameSettings.value?.mode !== 'text') {
+      await musicManager.pause();
+    }
     if (gameSettings.value.mode === 'buzzer' && !pressedBuzzer.value) {
       await revealResults();
     } else {
@@ -259,6 +264,7 @@ export function useGameMusic() {
   };
 
   watch(() => status.value, (newStatus) => {
+    isProjectorLeaderboardVisible.value = false;
     if (newStatus === 'playing') {
       startProgressLoop();
       if (autoStopTimer) clearTimeout(autoStopTimer);
@@ -283,6 +289,13 @@ export function useGameMusic() {
         }
       };
       checkTimer();
+    } else if (newStatus === 'reviewing') {
+      if (autoStopTimer) clearTimeout(autoStopTimer);
+      if (animationFrameId && typeof cancelAnimationFrame !== 'undefined') cancelAnimationFrame(animationFrameId);
+      if (gameSettings.value?.mode === 'text' && hasMusicStopped && !trackEnded.value && selectedTrack.value) {
+        hasMusicStopped = false;
+        musicManager.resume().catch((e: any) => console.warn("Could not resume music on reviewing", e));
+      }
     } else if (newStatus === 'results') {
       if (autoStopTimer) clearTimeout(autoStopTimer);
       if (animationFrameId && typeof cancelAnimationFrame !== 'undefined') cancelAnimationFrame(animationFrameId);
@@ -302,6 +315,7 @@ export function useGameMusic() {
   });
   
   watch(() => players.value, (newPlayers) => {
+    syncResponseOrder(newPlayers);
     if (status.value === 'playing' && newPlayers) {
       const playerIds = Object.keys(newPlayers).filter(id => {
         const p = (newPlayers as Record<string, any>)[id];
@@ -320,7 +334,7 @@ export function useGameMusic() {
           const allSubmitted = playerIds.every(id => {
             const p = (newPlayers as Record<string, any>)[id];
             const isBlocked = p.blockedTurns === -1 || p.blockedTurns > 0;
-            const hasGuess = !!p.currentGuess && (!!p.currentGuess.title || !!p.currentGuess.artist || typeof p.currentGuess === 'string' && p.currentGuess.length > 0);
+            const hasGuess = hasPlayerAnswered(p.currentGuess);
             return isBlocked || hasGuess;
           });
           if (allSubmitted) {

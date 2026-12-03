@@ -1,6 +1,6 @@
 import { useGameStore } from '../general/stores/game';
 import { useMusicStore } from '../general/stores/music';
-import { usePlayerStore } from '../general/stores/player';
+import { usePlayerStore, createEmptyCurrentGameHistory } from '../general/stores/player';
 import { useUiStore } from '../general/stores/ui';
 import { animatorService } from '../../../services/animatorService';
 import { musicManager } from '../../../services/music/MusicManager';
@@ -11,6 +11,7 @@ import { localBackendService } from '../../../services/localBackendService';
 import { sanitizeTracks } from './trackUtils';
 import { useProjector } from './useProjector';
 import { useGameState } from './useGameState';
+import { syncResponseOrder, recomputeRankingsFromHistory, restoreLastRoundStateFromHistory } from './useGamePlayers';
 import { GameSettings } from '../models/Game';
 import { BLIND_TEST_ADDITIONAL_OPTIONS } from './blind-test/types/blindTestOptions';
 
@@ -20,10 +21,10 @@ export function useGameSession() {
 
   const { gameSettings, lastGameId, gameId, gameSecret, status, gameType, nextTrackInfo, currentStartTime } = useGameStore();
   const { currentSource, playedTracks, localTracks, selectedTrack, searchQuery, trackSort, sortDirection, hidePlayedTracks } = useMusicStore();
-  const { players, pressedBuzzer } = usePlayerStore();
-  const { isProjectorOpen } = useUiStore();
+  const { players, pressedBuzzer, responseOrder, currentGameHistory, lastAwardedPoints, lastAwardedBonuses } = usePlayerStore();
+  const { isProjectorOpen, isProjectorLeaderboardVisible } = useUiStore();
 
-  const { toggleProjector, closeProjector } = useProjector();
+  const { toggleProjector, closeProjector, toggleProjectorLeaderboard } = useProjector();
   const { nextRound, endGame, restartGame } = useGameState();
 
   const createNewGame = async (type: string, settings: GameSettings) => {
@@ -68,13 +69,19 @@ export function useGameSession() {
     
     playedTracks.value = [];
     localTracks.value = (settings && settings.playlist) ? sanitizeTracks(settings.playlist.tracks) : [];
+    currentGameHistory.value = createEmptyCurrentGameHistory(game.gameId);
+    lastAwardedPoints.value = {};
+    lastAwardedBonuses.value = {};
+    isProjectorLeaderboardVisible.value = false;
     
+    await localBackendService.clearCurrentGameHistory();
     await localBackendService.saveGameData({ localTracks: localTracks.value, playedTracks: [] });
     await localBackendService.saveConfig({ lastGameId: game.gameId });
     lastGameId.value = game.gameId;
     
     animatorService.listenToPlayers(gameId.value, (newPlayers) => {
       players.value = newPlayers;
+      syncResponseOrder(newPlayers);
     });
     animatorService.listenToPressedBuzzer(gameId.value, (buzzerData) => {
       pressedBuzzer.value = buzzerData;
@@ -119,6 +126,8 @@ export function useGameSession() {
       if (gameData.answer) {
         nextTrackInfo.value.answer = gameData.answer;
       }
+
+      isProjectorLeaderboardVisible.value = !!gameData.data?.showFullLeaderboard;
     } catch {
       console.warn("Could not fetch game status from Firebase, falling back to 'waiting'");
       status.value = 'waiting';
@@ -134,9 +143,30 @@ export function useGameSession() {
     }
     
     currentSource.value = localTracks.value.length > 0 ? localTracks.value[0].source || 'soundcloud' : 'soundcloud';
-    
+
+    const loadedHistory = await localBackendService.loadCurrentGameHistory();
+    if (loadedHistory && loadedHistory.gameId === gameId.value) {
+      currentGameHistory.value = loadedHistory;
+      restoreLastRoundStateFromHistory(loadedHistory);
+    } else {
+      currentGameHistory.value = createEmptyCurrentGameHistory(gameId.value);
+      lastAwardedPoints.value = {};
+      lastAwardedBonuses.value = {};
+    }
+
+    let didSyncRanks = false;
     animatorService.listenToPlayers(gameId.value, (newPlayers) => {
       players.value = newPlayers;
+      syncResponseOrder(newPlayers);
+      if (!didSyncRanks && newPlayers && Object.keys(newPlayers).length > 0 && currentGameHistory.value.gameId === gameId.value) {
+        didSyncRanks = true;
+        const recomputed = recomputeRankingsFromHistory(newPlayers, currentGameHistory.value);
+        if (Object.keys(recomputed).length > 0) {
+          animatorService.syncPlayerRanks(gameId.value, recomputed).catch((e) => {
+            console.warn("Could not sync recomputed ranks", e);
+          });
+        }
+      }
     });
     animatorService.listenToPressedBuzzer(gameId.value, (buzzerData) => {
       pressedBuzzer.value = buzzerData;
@@ -157,12 +187,16 @@ export function useGameSession() {
     gameId.value = '';
     selectedTrack.value = null;
     searchQuery.value = '';
+    responseOrder.value = [];
+    currentGameHistory.value = createEmptyCurrentGameHistory();
+    isProjectorLeaderboardVisible.value = false;
   };
 
   const deleteAndLeaveGame = async () => {
     if (await showConfirm({ title: t('dialogs.delete_game.title'), message: t('dialogs.delete_game.message'), confirmText: t('dialogs.delete_game.confirm'), confirmVariant: "danger" })) {
       const id = gameId.value;
       await leaveGame();
+      await localBackendService.clearCurrentGameHistory();
       if (id) {
         await animatorService.deleteGame(id);
       }
@@ -191,6 +225,7 @@ export function useGameSession() {
     deleteAndLeaveGame,
     toggleProjector,
     closeProjector,
+    toggleProjectorLeaderboard,
     nextRound,
     endGame,
     restartGame,

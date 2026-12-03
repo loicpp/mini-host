@@ -5,6 +5,7 @@
       :status="status"
       :currentSource="currentSource"
       :isProjectorOpen="isProjectorOpen"
+      :isProjectorLeaderboardVisible="isProjectorLeaderboardVisible"
       v-model:searchQuery="searchQuery"
       v-model:nextTrackInfo="nextTrackInfo"
       :localTracks="localTracks"
@@ -17,6 +18,7 @@
       :players="displayedPlayers"
       :playedCount="playedTracks.length"
       @toggle-projector="toggleProjector"
+      @toggle-projector-leaderboard="toggleProjectorLeaderboard"
       @leave-game="handleLeaveGame"
       @configure-playlists="handleConfigurePlaylists"
       @play="handlePlayMusic"
@@ -60,29 +62,58 @@
           @open-temp-track-modal="openTempTrackModal"
         />
 
-        <div v-if="status === 'reviewing'" class="bg-blue-50/50 border border-blue-100 p-4 sm:p-5 rounded-2xl flex items-center justify-between gap-4 shrink-0 shadow-sm w-full">
+        <template v-if="(status === 'playing' || status === 'reviewing') && gameSettings.mode !== 'buzzer'">
+          <div class="bg-blue-50/50 border border-blue-100 p-4 sm:p-5 rounded-2xl flex flex-col gap-3 shrink-0 shadow-sm w-full">
+            <div class="flex items-center justify-between gap-4">
+              <div class="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
+                <h3 class="text-lg sm:text-xl font-bold text-blue-700 m-0 flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
+                  <span class="shrink-0 flex items-center gap-1.5">🎵 {{ $t('control_panel.expected') }}</span> 
+                  <span class="px-3 py-1 sm:px-4 sm:py-1.5 bg-white rounded-xl border border-blue-200 shadow-sm flex-1 min-w-0 text-base sm:text-lg relative group overflow-hidden" :title="status === 'playing' ? undefined : (nextTrackInfo.answer || $t('control_panel.unknown_answer'))">
+                    <span :class="['block truncate transition-all duration-300', status === 'playing' ? 'blur-[6px] opacity-30 group-hover:blur-none group-hover:opacity-100 select-none' : '']">{{ nextTrackInfo.answer || $t('control_panel.unknown_answer') }}</span>
+                    <span v-if="status === 'playing'" class="absolute inset-0 flex items-center justify-center opacity-100 group-hover:opacity-0 transition-opacity duration-300 pointer-events-none">
+                      <EyeOff class="w-4 h-4 text-blue-500/60" />
+                    </span>
+                  </span>
+                </h3>
+                <Btn id="auto-correct-btn" variant="blue" className="font-bold shadow-md shrink-0 whitespace-nowrap" @click="handleAutoCorrect">
+                  <Wand2 class="w-4 h-4 mr-2 shrink-0" /> {{ $t('control_panel.auto_correct') }}
+                </Btn>
+              </div>
+              <div class="text-xl font-black font-mono bg-white px-3 py-1 rounded-xl border border-blue-200 shadow-sm shrink-0 w-[76px] h-[38px] flex items-center justify-center" :class="status === 'reviewing' ? 'text-emerald-600' : 'text-blue-600'">
+                <Check v-if="status === 'reviewing'" class="w-5 h-5" />
+                <span v-else>{{ musicTimeLeft }}s</span>
+              </div>
+            </div>
+            <div class="h-2 bg-blue-100/80 rounded-full overflow-hidden relative">
+              <div
+                :class="['absolute top-0 left-0 h-full transition-all duration-100 ease-linear', status === 'reviewing' ? 'bg-emerald-400' : 'bg-[#FFBA49]']"
+                :style="{ width: (status === 'reviewing' ? 100 : musicProgress) + '%' }"
+              ></div>
+              <div v-if="soundCutoffPercent !== null" class="absolute top-0 h-full w-1 bg-red-400 z-10 rounded-full" :style="{ left: soundCutoffPercent + '%' }" title="Coupure du son"></div>
+            </div>
+          </div>
+
+          <PlayersGrid 
+            id="player-grid"
+            class="flex-1 min-h-0"
+            :players="displayedPlayers"
+            :gameMode="gameSettings.mode"
+            :status="status"
+            @award="award"
+          />
+        </template>
+
+        <div v-if="status === 'reviewing' && gameSettings.mode === 'buzzer'" class="bg-blue-50/50 border border-blue-100 p-4 sm:p-5 rounded-2xl flex items-center justify-between gap-4 shrink-0 shadow-sm w-full">
           <div class="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
             <h3 class="text-lg sm:text-xl font-bold text-blue-700 m-0 flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
               <span class="shrink-0 flex items-center gap-1.5">🎵 {{ $t('control_panel.expected') }}</span> 
               <span class="px-3 py-1 sm:px-4 sm:py-1.5 bg-white rounded-xl border border-blue-200 shadow-sm truncate flex-1 min-w-0 text-base sm:text-lg" :title="nextTrackInfo.answer || $t('control_panel.unknown_answer')">{{ nextTrackInfo.answer || $t('control_panel.unknown_answer') }}</span>
             </h3>
-            <Btn id="auto-correct-btn" v-if="gameSettings.mode === 'text'" variant="blue" className="font-bold shadow-md shrink-0 whitespace-nowrap" @click="handleAutoCorrect">
-              <Wand2 class="w-4 h-4 mr-2 shrink-0" /> {{ $t('control_panel.auto_correct') }}
-            </Btn>
           </div>
-          <div v-if="gameSettings.mode !== 'text'" class="text-xl font-black text-blue-600 font-mono bg-white px-3 py-1 rounded-xl border border-blue-200 shadow-sm shrink-0">
+          <div class="text-xl font-black text-blue-600 font-mono bg-white px-3 py-1 rounded-xl border border-blue-200 shadow-sm shrink-0">
             {{ musicTimeLeft }}s
           </div>
         </div>
-
-        <PlayersGrid 
-          id="player-grid"
-          v-if="status === 'reviewing' && gameSettings.mode !== 'buzzer'"
-          class="flex-1 min-h-0"
-          :players="displayedPlayers"
-          :gameMode="gameSettings.mode"
-          @award="award"
-        />
 
         <div v-if="status === 'reviewing' && gameSettings.mode === 'buzzer' && pressedBuzzer" class="w-full mb-4">
           <div class="bg-gradient-to-r from-red-500 to-rose-600 p-[2px] rounded-2xl shadow-lg">
@@ -108,7 +139,7 @@
           </div>
         </div>
 
-        <div v-if="status === 'playing'" class="flex flex-col gap-6 animate-in fade-in duration-300">
+        <div v-if="status === 'playing' && gameSettings.mode === 'buzzer'" class="flex flex-col gap-6 animate-in fade-in duration-300">
           <div class="bg-white p-6 rounded-3xl border border-[rgba(0,0,0,0.06)] shadow-sm flex flex-col gap-4">
             <div class="flex justify-between items-center">
               <div class="flex items-center gap-4">
@@ -130,7 +161,7 @@
           </div>
         </div>
 
-        <div v-if="(status === 'playing' && (gameSettings.mode === 'text' || (gameSettings.mode === 'buzzer' && gameSettings.blockPlayerOnWrongAnswer !== false))) || (status === 'reviewing' && gameSettings.mode === 'buzzer' && gameSettings.blockPlayerOnWrongAnswer !== false)" class="bg-white p-6 rounded-3xl border border-[rgba(0,0,0,0.06)] shadow-sm animate-in fade-in duration-300">
+        <div v-if="(status === 'playing' || status === 'reviewing') && gameSettings.mode === 'buzzer' && gameSettings.blockPlayerOnWrongAnswer !== false" class="bg-white p-6 rounded-3xl border border-[rgba(0,0,0,0.06)] shadow-sm animate-in fade-in duration-300">
           <h3 class="font-bold text-primary mb-4 flex items-center gap-2">
             <Users class="w-5 h-5 text-muted-foreground" /> {{ $t('control_panel.players_status') }}
           </h3>
@@ -226,7 +257,8 @@
       <PlayersModal 
         :isOpen="isPlayersModalOpen" 
         @close="isPlayersModalOpen = false" 
-        @open-actions="openPlayerActionsModal" 
+        @open-actions="openPlayerActionsModal"
+        @open-history="openPlayerHistoryModal"
       />
 
       <PlayerActionsModal 
@@ -234,6 +266,13 @@
         :isOpen="isPlayerActionsModalOpen" 
         :player="selectedPlayerForActions"
         @close="isPlayerActionsModalOpen = false"
+      />
+
+      <PlayerHistoryModal
+        :isOpen="isPlayerHistoryModalOpen"
+        :player="selectedPlayerForHistory"
+        @close="isPlayerHistoryModalOpen = false"
+        @open-actions="openPlayerActionsModal"
       />
 
       <!-- Modale Ajout de Musique Temporaire -->
@@ -257,7 +296,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
-import { Users, RefreshCw, Square, Wand2, Music, Zap, Check, Loader2, Trophy, Ban, ChevronLeft, Trash2, ChevronUp, ChevronDown, Minus, Sparkles } from '@lucide/vue';
+import { Users, RefreshCw, Square, Wand2, Music, Zap, Check, Loader2, Trophy, Ban, ChevronLeft, Trash2, ChevronUp, ChevronDown, Minus, Sparkles, EyeOff } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 
 import Btn from '../../ui/Btn.vue';
@@ -269,6 +308,7 @@ import TemporaryTrackModal from '../../general/TemporaryTrackModal.vue';
 import GameSettingsDrawer from '../GameSettingsDrawer.vue';
 import PlayersModal from './modals/PlayersModal.vue';
 import PlayerActionsModal from './modals/PlayerActionsModal.vue';
+import PlayerHistoryModal from './modals/PlayerHistoryModal.vue';
 
 import { useGameStore } from '../../../core/domain/general/stores/game';
 import { useMusicStore } from '../../../core/domain/general/stores/music';
@@ -284,7 +324,7 @@ import { nextTick, watch } from 'vue';
 
 const { gameId, status, nextTrackInfo, gameSettings } = useGameStore();
 const { currentSource, searchQuery, localTracks, playedTracks, selectedTrack, musicProgress, musicTimeLeft, currentTrackDuration } = useMusicStore();
-const { isProjectorOpen } = useUiStore();
+const { isProjectorOpen, isProjectorLeaderboardVisible } = useUiStore();
 const { pressedBuzzer } = usePlayerStore();
 
 const soundCutoffPercent = computed(() => {
@@ -301,7 +341,7 @@ const soundCutoffPercent = computed(() => {
 const { t } = useI18n();
 const router = useRouter();
 
-const { leaveGame, deleteAndLeaveGame, toggleProjector, nextRound, endGame, restartGame, updateGameSettings } = useGameSession();
+const { leaveGame, deleteAndLeaveGame, toggleProjector, toggleProjectorLeaderboard, nextRound, endGame, restartGame, updateGameSettings } = useGameSession();
 const { 
   displayedPlayers, playersRoundResults, hasBuzzed, 
   award, revealResults, autoCorrect, correctBuzzer
@@ -319,9 +359,11 @@ const handleSaveSettings = async (newSettings: any) => {
 
 const isPlayersModalOpen = ref(false);
 const isPlayerActionsModalOpen = ref(false);
+const isPlayerHistoryModalOpen = ref(false);
 const isTempTrackModalOpen = ref(false);
 const tempSearchQuery = ref('');
 const selectedPlayerForActions = ref<any>(null);
+const selectedPlayerForHistory = ref<any>(null);
 const playerActionsModalRef = ref<any>(null);
 
 const handleSelectTrack = async (track: any) => {
@@ -379,6 +421,7 @@ useGameKeyboardShortcuts(
   {
     isSettingsDrawerOpen,
     isPlayerActionsModalOpen,
+    isPlayerHistoryModalOpen,
     isPlayersModalOpen,
     isTempTrackModalOpen
   },
@@ -428,6 +471,11 @@ const openPlayersModal = () => {
 const openPlayerActionsModal = (player: any) => {
   selectedPlayerForActions.value = player;
   isPlayerActionsModalOpen.value = true;
+};
+
+const openPlayerHistoryModal = (player: any) => {
+  selectedPlayerForHistory.value = player;
+  isPlayerHistoryModalOpen.value = true;
 };
 
 const statusDisplay = computed(() => {

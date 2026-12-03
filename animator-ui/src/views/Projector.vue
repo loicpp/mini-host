@@ -32,6 +32,37 @@
         <h1 class="text-4xl font-bold text-white/70">{{ $t('projector.connecting') }}</h1>
       </div>
 
+      <div v-else-if="game.data?.showFullLeaderboard" class="w-full max-w-[1720px] flex flex-col items-center px-10 h-full justify-center">
+        <h1 class="text-6xl font-black text-[#FFBA49] mb-8 flex items-center justify-center gap-4 shrink-0">
+          <Trophy class="w-14 h-14 text-[#FFBA49]" /> {{ $t('projector.full_leaderboard') }}
+        </h1>
+
+        <div v-if="allPlayersSorted.length === 0" class="text-3xl text-white/70 italic">
+          {{ $t('control_panel.no_players_connected') }}
+        </div>
+
+        <ul v-else-if="allPlayersSorted.length <= 8" class="flex flex-col gap-4 w-full max-w-4xl m-0 p-0">
+          <li v-for="(player, index) in allPlayersSorted" :key="player.id" class="flex justify-between items-center bg-white/10 px-8 py-4 rounded-2xl text-3xl shadow-sm backdrop-blur-sm border border-white/10 animate-in fade-in slide-in-from-bottom-4">
+            <span class="font-black w-16 text-left" :class="index === 0 ? 'text-[#ffd700]' : index === 1 ? 'text-[#e0e0e0]' : index === 2 ? 'text-[#cd7f32]' : 'text-[#FFBA49]'">#{{ index + 1 }}</span>
+            <span class="flex-1 text-left font-bold truncate pr-4">{{ player.name }}</span>
+            <span class="font-black text-emerald-400 w-36 text-right tabular-nums">{{ player.score || 0 }} {{ $t('gameroom.pts') }}</span>
+          </li>
+        </ul>
+
+        <div v-else :class="[
+          'grid gap-4 w-full m-0 p-0',
+          allPlayersSorted.length <= 16 ? 'grid-cols-2 max-w-6xl' :
+          allPlayersSorted.length <= 27 ? 'grid-cols-3 max-w-[1600px]' :
+          'grid-cols-4 max-w-[1720px]'
+        ]">
+          <div v-for="(player, index) in allPlayersSorted" :key="player.id" class="flex justify-between items-center bg-white/10 px-6 py-3.5 rounded-2xl text-2xl shadow-sm backdrop-blur-sm border border-white/10 min-w-0 animate-in fade-in">
+            <span class="font-black w-14 text-left shrink-0" :class="index === 0 ? 'text-[#ffd700]' : index === 1 ? 'text-[#e0e0e0]' : index === 2 ? 'text-[#cd7f32]' : 'text-[#FFBA49]'">#{{ index + 1 }}</span>
+            <span class="flex-1 text-left font-bold truncate pr-3">{{ player.name }}</span>
+            <span class="font-black text-emerald-400 text-right tabular-nums shrink-0">{{ player.score || 0 }} {{ $t('gameroom.pts') }}</span>
+          </div>
+        </div>
+      </div>
+
       <div v-else-if="game.data?.status === 'waiting'" class="w-full max-w-[1600px] flex flex-col items-center px-10">
         <div class="flex w-full gap-8 mb-6 justify-center items-stretch">
           <!-- QR Code Box -->

@@ -91,3 +91,58 @@ def test_api_history_sorted_by_date(mocker):
     assert loaded[0]["id"] == "NEW"
     assert loaded[1]["id"] == "MID"
     assert loaded[2]["id"] == "OLD"
+
+
+def test_file_storage_current_game_history(tmp_path):
+    storage = FileStorageAdapter(config_dir=str(tmp_path))
+    game_history_file = tmp_path / "game-history.json"
+
+    assert storage.load_current_game_history() == {}
+    assert not game_history_file.exists()
+
+    payload = {
+        "gameId": "GAME_42",
+        "rounds": [
+            {
+                "roundNumber": 1,
+                "timestamp": "2026-12-03T15:00:00.000Z",
+                "expectedAnswer": "Song - Artist",
+                "mode": "text",
+                "players": {
+                    "p1": {
+                        "playerId": "p1",
+                        "playerName": "Alice",
+                        "guess": {"title": "Song", "artist": "Artist"},
+                        "points": 1,
+                        "isBonus": False,
+                        "scoreAfter": 1,
+                    }
+                },
+            }
+        ],
+        "manualAdjustments": [],
+    }
+    storage.save_current_game_history(payload)
+    assert game_history_file.exists()
+    assert storage.load_current_game_history() == payload
+
+    storage.clear_current_game_history()
+    assert not game_history_file.exists()
+    assert storage.load_current_game_history() == {}
+
+
+def test_api_current_game_history(mocker):
+    mock_storage = Mock(spec=StoragePort)
+    mock_projector = Mock(spec=ProjectorPort)
+    mocker.patch('core.animator_api.MusicManager')
+    api = AnimatorApi(mock_storage, mock_projector)
+
+    sample = {"gameId": "G1", "rounds": [], "manualAdjustments": []}
+    assert api.save_current_game_history(sample) == {"status": "ok"}
+    mock_storage.save_current_game_history.assert_called_once_with(sample)
+
+    mock_storage.load_current_game_history.return_value = sample
+    assert api.load_current_game_history() == sample
+
+    assert api.clear_current_game_history() == {"status": "ok"}
+    mock_storage.clear_current_game_history.assert_called_once()

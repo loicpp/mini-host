@@ -1,4 +1,5 @@
 import { LocalGameRepository, LocalGameData } from '../core/ports/LocalGameRepository';
+import type { CurrentGameHistory } from '../core/domain/models/Game';
 
 
 const BASE_URL = `${import.meta.env.VITE_BACKEND_URL}/api`;
@@ -20,6 +21,9 @@ export interface GameHistoryEntry {
 export const localBackendService: LocalGameRepository & {
   saveHistoryEntry: (entry: GameHistoryEntry) => Promise<boolean>;
   loadHistory: () => Promise<GameHistoryEntry[]>;
+  saveCurrentGameHistory: (history: CurrentGameHistory) => Promise<boolean>;
+  loadCurrentGameHistory: () => Promise<CurrentGameHistory | null>;
+  clearCurrentGameHistory: () => Promise<boolean>;
 } = {
   async saveGameData(data: Partial<LocalGameData>) {
     try {
@@ -85,6 +89,49 @@ export const localBackendService: LocalGameRepository & {
     } catch (e) {
       console.warn("Could not load history from local backend", e);
       return [];
+    }
+  },
+
+  async saveCurrentGameHistory(history: CurrentGameHistory): Promise<boolean> {
+    try {
+      const res = await fetch(`${BASE_URL}/game/history`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(history)
+      });
+      return res.ok;
+    } catch (e) {
+      console.warn("Could not save current game history to local backend", e);
+      return false;
+    }
+  },
+
+  async loadCurrentGameHistory(): Promise<CurrentGameHistory | null> {
+    try {
+      const res = await fetch(`${BASE_URL}/game/history`);
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (data && data.gameId && Array.isArray(data.rounds)) {
+        return {
+          gameId: data.gameId,
+          rounds: data.rounds,
+          manualAdjustments: Array.isArray(data.manualAdjustments) ? data.manualAdjustments : []
+        };
+      }
+      return null;
+    } catch (e) {
+      console.warn("Could not load current game history from local backend", e);
+      return null;
+    }
+  },
+
+  async clearCurrentGameHistory(): Promise<boolean> {
+    try {
+      const res = await fetch(`${BASE_URL}/game/history`, { method: 'DELETE' });
+      return res.ok;
+    } catch (e) {
+      console.warn("Could not clear current game history on local backend", e);
+      return false;
     }
   }
 };

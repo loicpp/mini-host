@@ -59,4 +59,44 @@ describe('localBackendService history', () => {
     const data = await localBackendService.loadHistory();
     expect(data).toEqual([]);
   });
+
+  it('saveCurrentGameHistory sends POST to /api/game/history', async () => {
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ status: 'ok' })
+    });
+    global.fetch = mockFetch;
+
+    const history = { gameId: 'GAME_1', rounds: [], manualAdjustments: [] };
+    const success = await localBackendService.saveCurrentGameHistory(history);
+    expect(success).toBe(true);
+    expect(mockFetch).toHaveBeenCalledWith(
+      expect.stringContaining('/api/game/history'),
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify(history)
+      })
+    );
+  });
+
+  it('loadCurrentGameHistory sends GET to /api/game/history', async () => {
+    const history = { gameId: 'GAME_1', rounds: [], manualAdjustments: [] };
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => history
+    });
+    const loaded = await localBackendService.loadCurrentGameHistory();
+    expect(loaded).toEqual(history);
+  });
+
+  it('clearCurrentGameHistory sends DELETE to /api/game/history', async () => {
+    const mockFetch = vi.fn().mockResolvedValue({ ok: true });
+    global.fetch = mockFetch;
+    const success = await localBackendService.clearCurrentGameHistory();
+    expect(success).toBe(true);
+    expect(mockFetch).toHaveBeenCalledWith(
+      expect.stringContaining('/api/game/history'),
+      expect.objectContaining({ method: 'DELETE' })
+    );
+  });
 });

@@ -18,4 +18,6 @@ export interface GameRepository {
   setPlayerBlock(gameId: string, playerId: string, turns: number): Promise<void>;
   setPlayerExclusion(gameId: string, playerId: string, excluded: boolean): Promise<void>;
   updateRanks(gameId: string, lastAwardedPoints?: Record<string, number>): Promise<void>;
+  syncPlayerRanks?(gameId: string, ranks: Record<string, { rank: number; rankChange: number }>): Promise<void>;
+  setProjectorLeaderboard?(gameId: string, show: boolean): Promise<void>;
 }

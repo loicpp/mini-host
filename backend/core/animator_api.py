@@ -96,3 +96,14 @@ class AnimatorApi:
     def load_history(self) -> List[Dict[str, Any]]:
         entries = self.storage_port.load_history()
         return sorted(entries, key=lambda e: e.get("endedAt", ""), reverse=True)
+
+    def save_current_game_history(self, history_data: Dict[str, Any]) -> Dict[str, str]:
+        self.storage_port.save_current_game_history(history_data)
+        return {"status": "ok"}
+
+    def load_current_game_history(self) -> Dict[str, Any]:
+        return self.storage_port.load_current_game_history()
+
+    def clear_current_game_history(self) -> Dict[str, str]:
+        self.storage_port.clear_current_game_history()
+        return {"status": "ok"}

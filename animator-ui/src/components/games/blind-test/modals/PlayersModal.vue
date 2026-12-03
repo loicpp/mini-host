@@ -29,6 +29,14 @@
             <span class="font-black text-[#FFBA49] tabular-nums text-lg mr-2">{{ player.score || 0 }} {{ $t('gameroom.pts') }}</span>
             
             <button 
+              class="player-history-btn w-9 h-9 rounded-xl flex items-center justify-center text-blue-600 bg-blue-50 hover:bg-blue-100 hover:text-blue-700 transition-colors"
+              :title="$t('control_panel.player_history')"
+              @click="$emit('open-history', player)"
+            >
+              <History class="w-4 h-4" />
+            </button>
+
+            <button 
               class="player-actions-btn w-9 h-9 rounded-xl flex items-center justify-center text-gray-600 bg-gray-200/60 hover:bg-gray-200 hover:text-gray-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-gray-200/60 disabled:hover:text-gray-600"
               :title="$t('control_panel.actions')"
               @click="$emit('open-actions', player)"
@@ -56,7 +64,7 @@
 </template>
 
 <script setup lang="ts">
-import { Users, X, Settings, UserMinus } from '@lucide/vue';
+import { Users, X, Settings, UserMinus, History } from '@lucide/vue';
 import Modal from '../../../../components/ui/Modal.vue';
 import Badge from '../../../../components/ui/Badge.vue';
 import Btn from '../../../../components/ui/Btn.vue';
@@ -70,6 +78,7 @@ defineProps<{
 defineEmits<{
   (e: 'close'): void
   (e: 'open-actions', player: any): void
+  (e: 'open-history', player: any): void
 }>();
 
 const { status } = useGameStore();

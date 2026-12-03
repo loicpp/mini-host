@@ -91,7 +91,7 @@
               :title="$t('players_grid.bonus_options')"
               class="px-2.5 bg-pink-500 hover:bg-pink-600 active:scale-[0.98] text-white rounded-r-xl border-l border-white/20 flex items-center justify-center transition-all cursor-pointer shadow-sm"
             >
-              <ChevronDown class="w-4 h-4 transition-transform" :class="{ 'rotate-180': isBonusDropdownOpen }" />
+              <ChevronLeft class="w-4 h-4 transition-transform" :class="{ '-rotate-90': isBonusDropdownOpen }" />
             </button>
 
             <!-- Dropdown -->
@@ -199,16 +199,51 @@
     </div>
 
     <div class="mt-4 pt-4 border-t border-[rgba(0,0,0,0.05)] shrink-0">
-      <Btn id="projector-btn" variant="secondary" className="w-full font-bold bg-[#fff6e0] text-[#3F4739] hover:bg-[#ffe8a0]" @click="handleToggleProjector()">
-        <Monitor class="w-4 h-4 mr-2" /> {{ isProjectorOpen ? $t('sidebar.close_projector') : $t('sidebar.open_projector') }}
-      </Btn>
+      <div class="relative flex w-full">
+        <Btn
+          id="projector-btn"
+          variant="secondary"
+          className="flex-1 min-w-0 font-bold bg-[#fff6e0] text-[#3F4739] hover:bg-[#ffe8a0] rounded-r-none"
+          @click="handleToggleProjector()"
+        >
+          <Monitor class="w-4 h-4 shrink-0" />
+          <span class="truncate">{{ isProjectorOpen ? $t('sidebar.close_projector') : $t('sidebar.open_projector') }}</span>
+        </Btn>
+        <button
+          id="projector-options-btn"
+          type="button"
+          @click.stop="toggleProjectorMenu"
+          :title="$t('sidebar.projector_options')"
+          class="px-2.5 bg-[#fff6e0] hover:bg-[#ffe8a0] active:scale-[0.98] text-[#3F4739] rounded-r-xl border-l border-[#3F4739]/15 flex items-center justify-center transition-all cursor-pointer shadow-sm shrink-0"
+        >
+          <ChevronLeft class="w-4 h-4 transition-transform" :class="{ 'rotate-90': isProjectorMenuOpen }" />
+        </button>
+
+        <div
+          v-if="isProjectorMenuOpen"
+          class="absolute bottom-full left-0 mb-1.5 w-full bg-white rounded-xl shadow-xl border border-gray-100 py-1.5 z-50 flex flex-col text-sm"
+        >
+          <div class="px-3 py-1 text-[11px] font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
+            <Monitor class="w-3.5 h-3.5 text-amber-500" />
+            {{ $t('sidebar.projector_options') }}
+          </div>
+          <button
+            id="projector-leaderboard-btn"
+            @click.stop="handleToggleProjectorLeaderboard()"
+            class="px-3 py-2 text-left font-semibold text-gray-700 hover:bg-[#fff6e0] hover:text-[#3F4739] flex items-center gap-2 transition-colors cursor-pointer"
+          >
+            <Trophy class="w-4 h-4 text-amber-500 shrink-0" />
+            <span class="truncate">{{ isProjectorLeaderboardVisible ? $t('sidebar.hide_leaderboard') : $t('sidebar.show_leaderboard') }}</span>
+          </button>
+        </div>
+      </div>
     </div>
   </aside>
 </template>
 
 <script setup lang="ts">
 import { ref, watch, onMounted, onUnmounted } from 'vue';
-import { Monitor, Play, Square, X, Check, ChevronRight, EyeOff, Eye, Bell, Type, Clock, Music, Hourglass, Zap, Smile, Leaf, Settings2, Info, MessageSquare, Gamepad2, Star, Bookmark, Heart, Coffee, Flame, Shield, Ghost, Trophy, Target, Rocket, ChevronDown, Sparkles, Shuffle } from '@lucide/vue';
+import { Monitor, Play, Square, X, Check, ChevronRight, ChevronLeft, EyeOff, Eye, Bell, Type, Clock, Music, Hourglass, Zap, Smile, Leaf, Settings2, Info, MessageSquare, Gamepad2, Star, Bookmark, Heart, Coffee, Flame, Shield, Ghost, Trophy, Target, Rocket, Sparkles, Shuffle } from '@lucide/vue';
 import { BLIND_TEST_ADDITIONAL_OPTIONS } from '../../core/domain/games/blind-test/types/blindTestOptions';
 import { Track } from '../../services/music/MusicProvider';
 import { isInfiniteDuration } from '../../core/domain/models/Game';
@@ -224,6 +259,7 @@ const props = defineProps<{
   status: string;
   currentSource: string;
   isProjectorOpen: boolean;
+  isProjectorLeaderboardVisible?: boolean;
   searchQuery: string;
   localTracks: Track[];
   selectedTrack: Track | null;
@@ -241,6 +277,7 @@ const emit = defineEmits<{
   (e: 'leave-game'): void;
   (e: 'configure-playlists'): void;
   (e: 'toggle-projector'): void;
+  (e: 'toggle-projector-leaderboard'): void;
   (e: 'play'): void;
   (e: 'stop'): void;
   (e: 'reveal'): void;
@@ -255,14 +292,29 @@ const emit = defineEmits<{
 }>();
 
 const isBonusDropdownOpen = ref(false);
+const isProjectorMenuOpen = ref(false);
+
 const handleCorrectBuzzer = (points: number = 1, isBonus: boolean = false) => {
   isBonusDropdownOpen.value = false;
   emit('correct-buzzer', points, isBonus);
 };
 
+const toggleProjectorMenu = () => {
+  isBonusDropdownOpen.value = false;
+  isProjectorMenuOpen.value = !isProjectorMenuOpen.value;
+};
+
+const handleToggleProjectorLeaderboard = () => {
+  isProjectorMenuOpen.value = false;
+  emit('toggle-projector-leaderboard');
+};
+
 const handleSidebarDocClick = () => {
   if (isBonusDropdownOpen.value) {
     isBonusDropdownOpen.value = false;
+  }
+  if (isProjectorMenuOpen.value) {
+    isProjectorMenuOpen.value = false;
   }
 };
 

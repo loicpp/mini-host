@@ -138,3 +138,31 @@ class FileStorageAdapter(StoragePort):
         except Exception:
             pass
         return entries
+
+    def save_current_game_history(self, history_data: Dict[str, Any]) -> None:
+        try:
+            path = os.path.join(self.config_dir, "game-history.json")
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(history_data, f, ensure_ascii=False)
+        except Exception:
+            pass
+
+    def load_current_game_history(self) -> Dict[str, Any]:
+        try:
+            path = os.path.join(self.config_dir, "game-history.json")
+            if os.path.exists(path):
+                with open(path, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                    if isinstance(data, dict):
+                        return data
+        except Exception:
+            pass
+        return {}
+
+    def clear_current_game_history(self) -> None:
+        try:
+            path = os.path.join(self.config_dir, "game-history.json")
+            if os.path.exists(path):
+                os.remove(path)
+        except Exception:
+            pass

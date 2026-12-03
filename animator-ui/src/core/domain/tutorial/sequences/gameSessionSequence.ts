@@ -31,7 +31,7 @@ export const advanceToMusicLaunched = () => {
         clearInterval(checkReviewingInterval);
         return;
       }
-      if (document.querySelector('#player-grid')) {
+      if (status.value === 'reviewing' && document.querySelector('#player-grid')) {
         clearInterval(checkReviewingInterval);
         tutorialState.driverObj.moveNext();
       }
@@ -288,7 +288,7 @@ export const playGameSessionSequence = async (startIndex: number = 1) => {
                   clearInterval(checkPlayingInterval);
                   return;
                 }
-                if (document.querySelector('#player-grid-playing')) {
+                if (status.value === 'playing' && document.querySelector('#player-grid')) {
                   clearInterval(checkPlayingInterval);
                   tutorialState.driverObj.moveNext();
                   advanceToMusicLaunched();
@@ -307,7 +307,7 @@ export const playGameSessionSequence = async (startIndex: number = 1) => {
           }
         },
         {
-          element: '#player-grid-playing',
+          element: '#player-grid',
           disableActiveInteraction: true,
           popover: {
             title: t('tutorial.gameSessionSequence.step7.title'),

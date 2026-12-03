@@ -73,5 +73,17 @@ export const animatorService = {
 
   async updateRanks(gameId: string, lastAwardedPoints?: Record<string, number>) {
     return gameRepo.updateRanks(gameId, lastAwardedPoints);
+  },
+
+  async syncPlayerRanks(gameId: string, ranks: Record<string, { rank: number; rankChange: number }>) {
+    if (typeof gameRepo.syncPlayerRanks === 'function') {
+      return gameRepo.syncPlayerRanks(gameId, ranks);
+    }
+  },
+
+  async setProjectorLeaderboard(gameId: string, show: boolean) {
+    if (typeof gameRepo.setProjectorLeaderboard === 'function') {
+      return gameRepo.setProjectorLeaderboard(gameId, show);
+    }
   }
 };

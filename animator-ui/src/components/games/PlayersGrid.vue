@@ -1,12 +1,18 @@
 <template>
   <div class="w-full flex-1 min-h-0 flex flex-col gap-4">
     <div class="flex justify-end w-full shrink-0" v-if="gameMode !== 'buzzer'">
-      <label class="flex items-center cursor-pointer gap-2 select-none group">
-        <span class="text-sm font-medium text-gray-700 group-hover:text-gray-900 transition-colors">{{ $t('players_grid.sort_uncorrected') }}</span>
+      <label
+        :title="status === 'playing' ? $t('players_grid.sort_uncorrected_disabled_tooltip') : undefined"
+        :class="[
+          'flex items-center gap-2 select-none group',
+          status === 'playing' ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
+        ]"
+      >
+        <span :class="['text-sm font-medium transition-colors', status === 'playing' ? 'text-gray-400' : 'text-gray-700 group-hover:text-gray-900']">{{ $t('players_grid.sort_uncorrected') }}</span>
         <div class="relative">
-          <input type="checkbox" v-model="sortUncorrectedFirst" class="sr-only" />
-          <div :class="['block w-10 h-6 rounded-full transition-colors duration-300', sortUncorrectedFirst ? 'bg-[#FFBA49]' : 'bg-gray-200']"></div>
-          <div class="absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-transform duration-300 shadow-sm" :class="{'translate-x-4': sortUncorrectedFirst}"></div>
+          <input type="checkbox" v-model="sortUncorrectedFirst" :disabled="status === 'playing'" class="sr-only" />
+          <div :class="['block w-10 h-6 rounded-full transition-colors duration-300', (sortUncorrectedFirst && status !== 'playing') ? 'bg-[#FFBA49]' : 'bg-gray-200']"></div>
+          <div class="absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-transform duration-300 shadow-sm" :class="{'translate-x-4': sortUncorrectedFirst && status !== 'playing'}"></div>
         </div>
       </label>
     </div>
@@ -27,7 +33,7 @@
         <span class="font-black text-[#FFBA49] tabular-nums">{{ player.score || 0 }} {{ $t('gameroom.pts') }}</span>
       </div>
       
-      <div class="min-h-[80px] bg-muted/50 rounded-xl p-3 flex flex-col justify-center relative" v-if="player.currentGuess">
+      <div class="min-h-[80px] bg-muted/50 rounded-xl p-3 flex flex-col justify-center relative" v-if="player.hasAnswered">
         <div v-if="player.autoCorrectResult === true" class="absolute top-2 right-2 flex items-center justify-center w-6 h-6 bg-emerald-100 rounded-full group" :title="$t('players_grid.correct_detected')">
           <Check class="w-4 h-4 text-emerald-600" strokeWidth="3" />
         </div>
@@ -39,25 +45,29 @@
           player.autoCorrectResult === true ? 'text-emerald-600' :
           player.autoCorrectResult === false ? 'text-red-600' :
           'text-primary'
-        ]">{{ player.currentGuess.title }}</p>
-        <p :class="[
+        ]">{{ typeof player.currentGuess === 'object' ? player.currentGuess.title : player.currentGuess }}</p>
+        <p v-if="typeof player.currentGuess === 'object' && player.currentGuess.artist" :class="[
           'text-xs mr-6',
           player.autoCorrectResult === true ? 'text-emerald-600/60' :
           player.autoCorrectResult === false ? 'text-red-600/60' :
           'text-muted-foreground'
         ]">{{ player.currentGuess.artist }}</p>
-        <p class="text-[10px] text-muted-foreground/60 text-right mt-1">{{ formatTime(player.currentGuess.submittedAt) }}</p>
+        <p v-if="typeof player.currentGuess === 'object' && player.currentGuess.submittedAt" class="text-[10px] text-muted-foreground/60 text-right mt-1">{{ formatTime(player.currentGuess.submittedAt) }}</p>
+      </div>
+      <div class="min-h-[80px] bg-muted/50 rounded-xl p-3 flex flex-col justify-center items-center gap-2" v-else-if="status === 'playing'">
+        <Loader2 class="w-5 h-5 animate-spin text-muted-foreground" />
+        <p class="text-muted-foreground text-xs font-medium">{{ $t('players_grid.waiting_answer') }}</p>
       </div>
       <div class="min-h-[80px] bg-muted/50 rounded-xl p-3 flex flex-col justify-center items-center" v-else>
         <p class="text-muted-foreground text-sm font-medium italic">{{ $t('players_grid.no_answer') }}</p>
       </div>
 
-      <div class="flex flex-col gap-2 mt-1" v-if="gameMode !== 'buzzer'">
+      <div :class="['flex flex-col gap-2 mt-1 transition-opacity', isWaitingForAnswer(player) ? 'opacity-40 pointer-events-none' : '']" v-if="gameMode !== 'buzzer'">
         <div class="flex gap-2 justify-center">
           <div class="relative flex flex-1">
             <button 
               @click="$emit('award', player.id as string, getCalculatedPoints(player.currentGuess?.submittedAt), false)" 
-              :disabled="!player.isBonus && player.pendingPoints === getCalculatedPoints(player.currentGuess?.submittedAt)"
+              :disabled="isWaitingForAnswer(player) || (!player.isBonus && player.pendingPoints === getCalculatedPoints(player.currentGuess?.submittedAt))"
               :class="['px-2 py-1.5 rounded-l-lg font-bold transition-colors text-xs flex-1 flex flex-col items-center justify-center min-w-0',
                 player.isBonus 
                   ? 'bg-purple-100 text-purple-700 hover:bg-purple-200' 
@@ -71,6 +81,7 @@
             </button>
             <button 
               type="button" 
+              :disabled="isWaitingForAnswer(player)"
               @click.stop="toggleBonusMenu(player.id as string)"
               :title="$t('players_grid.bonus_options')"
               :class="['px-1.5 py-1.5 rounded-r-lg font-bold transition-colors text-xs border-l flex items-center justify-center shrink-0 cursor-pointer',
@@ -80,7 +91,7 @@
                     ? 'bg-gray-100 text-gray-400 border-gray-200 hover:bg-gray-200 hover:text-gray-600' 
                     : 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200 border-emerald-200 shadow-sm'
               ]">
-              <ChevronDown class="w-3.5 h-3.5 transition-transform" :class="{ 'rotate-180': openBonusPlayerId === player.id }" />
+              <ChevronLeft class="w-3.5 h-3.5 transition-transform" :class="{ '-rotate-90': openBonusPlayerId === player.id }" />
             </button>
 
             <!-- Dropdown Menu -->
@@ -108,19 +119,20 @@
           </div>
           <button 
             @click="$emit('award', player.id as string, 0.5)" 
-            :disabled="player.pendingPoints === 0.5"
+            :disabled="isWaitingForAnswer(player) || player.pendingPoints === 0.5"
             :class="['px-3 py-1.5 rounded-lg font-bold transition-colors text-xs flex-1',
               player.pendingPoints === 0.5 ? 'bg-gray-100 text-gray-400 cursor-default shadow-none' : 'bg-[#fff6e0] text-[#d97706] hover:bg-[#fef3c7] shadow-sm'
             ]">{{ $t('players_grid.partial_answer') }}</button>
           <button 
             @click="$emit('award', player.id as string, -1)" 
-            :disabled="player.pendingPoints === -1"
+            :disabled="isWaitingForAnswer(player) || player.pendingPoints === -1"
             :class="['px-3 py-1.5 rounded-lg font-bold transition-colors text-xs flex-1',
               player.pendingPoints === -1 ? 'bg-gray-100 text-gray-400 cursor-default shadow-none' : 'bg-red-100 text-red-700 hover:bg-red-200 shadow-sm'
             ]">{{ $t('players_grid.wrong_answer') }}</button>
         </div>
         <button 
           @click="$emit('award', player.id as string, 0)" 
+          :disabled="isWaitingForAnswer(player)"
           :class="['px-3 py-1.5 rounded-lg bg-gray-200 text-gray-700 font-bold hover:bg-gray-300 transition-colors text-xs w-full shadow-sm',
             (player.pendingPoints !== 0 && player.pendingPoints !== undefined) ? 'visible' : 'invisible'
           ]">
@@ -137,17 +149,19 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, onMounted, onUnmounted } from 'vue';
-import { Check, X, ChevronDown, Sparkles } from '@lucide/vue';
+import { computed, ref, watch, onMounted, onUnmounted } from 'vue';
+import { Check, X, ChevronLeft, Sparkles, Loader2 } from '@lucide/vue';
 import Card from '../ui/Card.vue';
 import { useGameStore } from '../../core/domain/general/stores/game';
 import { useMusicStore } from '../../core/domain/general/stores/music';
+import { usePlayerStore } from '../../core/domain/general/stores/player';
 import { useI18n } from 'vue-i18n';
-import { calculateSpeedPoints } from '../../core/domain/games/useGamePlayers';
+import { calculateSpeedPoints, hasPlayerAnswered } from '../../core/domain/games/useGamePlayers';
 import { isInfiniteDuration } from '../../core/domain/models/Game';
 
 const { currentStartTime, gameSettings } = useGameStore();
 const { currentTrackDuration } = useMusicStore();
+const { responseOrder } = usePlayerStore();
 
 const getCalculatedPoints = (submittedAt?: number) => {
   if (props.gameMode !== 'text' || !gameSettings.value?.speedPoints || !submittedAt || !currentStartTime.value) return 1;
@@ -159,7 +173,10 @@ const { t } = useI18n();
 const props = defineProps<{
   players: Record<string, any>;
   gameMode?: string;
+  status?: string;
 }>();
+
+const isWaitingForAnswer = (player: any) => props.status === 'playing' && !player.hasAnswered;
 
 const emit = defineEmits<{
   (e: 'award', playerId: string, points: number, isBonus?: boolean): void;
@@ -201,8 +218,14 @@ const formatTime = (ts: number) => {
 
 const sortUncorrectedFirst = ref(false);
 
+watch(() => props.status, (newStatus) => {
+  if (newStatus === 'playing') {
+    sortUncorrectedFirst.value = false;
+  }
+}, { immediate: true });
+
 const filteredPlayers = computed(() => {
-  let playerArray = [];
+  const playerArray = [];
   for (const [id, player] of Object.entries(props.players)) {
     if (player.blockedTurns && player.blockedTurns !== 0) {
       continue;
@@ -210,14 +233,45 @@ const filteredPlayers = computed(() => {
     if (props.gameMode === 'buzzer' && !player.currentGuess) {
       continue;
     }
-    playerArray.push({ id, ...player });
+    playerArray.push({
+      id,
+      ...player,
+      hasAnswered: player.hasAnswered ?? hasPlayerAnswered(player.currentGuess)
+    });
   }
 
-  if (sortUncorrectedFirst.value && props.gameMode !== 'buzzer') {
+  if (props.gameMode !== 'buzzer') {
+    const orderIndexMap = new Map(responseOrder.value.map((id, idx) => [id, idx]));
+
     playerArray.sort((a, b) => {
-      const aCorrected = (a.pendingPoints !== undefined && a.pendingPoints !== 0) ? 1 : 0;
-      const bCorrected = (b.pendingPoints !== undefined && b.pendingPoints !== 0) ? 1 : 0;
-      return aCorrected - bCorrected;
+      const aAnswered = !!a.hasAnswered;
+      const bAnswered = !!b.hasAnswered;
+
+      if (sortUncorrectedFirst.value && props.status !== 'playing') {
+        const aCorrected = (a.pendingPoints !== undefined && a.pendingPoints !== 0) ? 1 : 0;
+        const bCorrected = (b.pendingPoints !== undefined && b.pendingPoints !== 0) ? 1 : 0;
+        const aGroup = aAnswered ? aCorrected : (2 + aCorrected);
+        const bGroup = bAnswered ? bCorrected : (2 + bCorrected);
+        if (aGroup !== bGroup) return aGroup - bGroup;
+      } else {
+        if (aAnswered !== bAnswered) return aAnswered ? -1 : 1;
+      }
+
+      if (aAnswered && bAnswered) {
+        const idxA = orderIndexMap.get(a.id);
+        const idxB = orderIndexMap.get(b.id);
+        if (idxA !== undefined && idxB !== undefined && idxA !== idxB) {
+          return idxA - idxB;
+        }
+        if (idxA !== undefined && idxB === undefined) return -1;
+        if (idxA === undefined && idxB !== undefined) return 1;
+
+        const timeA = typeof a.currentGuess === 'object' ? (a.currentGuess?.submittedAt ?? Infinity) : Infinity;
+        const timeB = typeof b.currentGuess === 'object' ? (b.currentGuess?.submittedAt ?? Infinity) : Infinity;
+        if (timeA !== timeB) return timeA - timeB;
+      }
+
+      return (a.name || '').localeCompare(b.name || '');
     });
   }
 

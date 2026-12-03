@@ -65,3 +65,38 @@ export interface GameData {
   pressedBuzzer?: string | null;
   [key: string]: any;
 }
+
+export interface PlayerRoundRecord {
+  playerId: string;
+  playerName: string;
+  guess: PlayerGuess | string | null;
+  points: number;
+  isBonus: boolean;
+  scoreAfter: number;
+}
+
+export interface GameRoundHistory {
+  roundNumber: number;
+  timestamp: string;
+  trackId?: string;
+  trackTitle?: string;
+  trackArtist?: string;
+  expectedAnswer: string;
+  mode: string;
+  players: Record<string, PlayerRoundRecord>;
+}
+
+export interface ManualAdjustmentHistory {
+  id: string;
+  timestamp: string;
+  playerId: string;
+  playerName: string;
+  points: number;
+  scoreAfter: number;
+}
+
+export interface CurrentGameHistory {
+  gameId: string;
+  rounds: GameRoundHistory[];
+  manualAdjustments: ManualAdjustmentHistory[];
+}

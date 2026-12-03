@@ -33,12 +33,20 @@ vi.mock('../../../components/ui/dialog/useDialog', () => ({
   })
 }));
 
-import { useGamePlayers } from './useGamePlayers';
-import { usePlayerStore } from '../general/stores/player';
+vi.mock('../../../services/localBackendService', () => ({
+  localBackendService: {
+    saveCurrentGameHistory: vi.fn().mockResolvedValue(true),
+    loadCurrentGameHistory: vi.fn().mockResolvedValue(null),
+    clearCurrentGameHistory: vi.fn().mockResolvedValue(true),
+  }
+}));
+
+import { useGamePlayers, recomputeRankingsFromHistory, restoreLastRoundStateFromHistory } from './useGamePlayers';
+import { usePlayerStore, createEmptyCurrentGameHistory } from '../general/stores/player';
 import { useGameStore } from '../general/stores/game';
 
 describe('useGamePlayers bonus feature', () => {
-  const { players, pendingPoints, pendingBonuses, lastAwardedBonuses } = usePlayerStore();
+  const { players, pendingPoints, pendingBonuses, lastAwardedPoints, lastAwardedBonuses, currentGameHistory } = usePlayerStore();
   const { gameId, status, gameSettings } = useGameStore();
 
   beforeEach(() => {
@@ -52,7 +60,9 @@ describe('useGamePlayers bonus feature', () => {
     };
     pendingPoints.value = {};
     pendingBonuses.value = {};
+    lastAwardedPoints.value = {};
     lastAwardedBonuses.value = {};
+    currentGameHistory.value = createEmptyCurrentGameHistory('TEST_GAME');
   });
 
   it('awards bonus points and sets isBonus flag on displayedPlayers', () => {
@@ -100,5 +110,47 @@ describe('useGamePlayers bonus feature', () => {
 
     expect(p2Result?.hasBonus).toBe(true);
     expect(p1Result?.hasBonus).toBe(false);
+  });
+
+  it('recomputes rankings and rank changes from game history after reload', () => {
+    const history = {
+      gameId: 'TEST_GAME',
+      rounds: [
+        {
+          roundNumber: 1,
+          timestamp: '2026-12-03T15:00:00.000Z',
+          expectedAnswer: 'Track 1',
+          mode: 'text',
+          players: {
+            p1: { playerId: 'p1', playerName: 'Alice', guess: { title: 'Track 1' }, points: 2, isBonus: false, scoreAfter: 2 },
+            p2: { playerId: 'p2', playerName: 'Bob', guess: null, points: 0, isBonus: false, scoreAfter: 0 }
+          }
+        },
+        {
+          roundNumber: 2,
+          timestamp: '2026-12-03T15:01:00.000Z',
+          expectedAnswer: 'Track 2',
+          mode: 'text',
+          players: {
+            p1: { playerId: 'p1', playerName: 'Alice', guess: null, points: 0, isBonus: false, scoreAfter: 2 },
+            p2: { playerId: 'p2', playerName: 'Bob', guess: { title: 'Track 2' }, points: 3, isBonus: true, scoreAfter: 3 }
+          }
+        }
+      ],
+      manualAdjustments: []
+    };
+
+    const currentPlayers = {
+      p1: { name: 'Alice', score: 2 },
+      p2: { name: 'Bob', score: 3 }
+    };
+
+    restoreLastRoundStateFromHistory(history);
+    expect(lastAwardedPoints.value).toEqual({ p2: 3 });
+    expect(lastAwardedBonuses.value).toEqual({ p2: true });
+
+    const recomputed = recomputeRankingsFromHistory(currentPlayers, history);
+    expect(recomputed['p2']).toEqual({ rank: 1, rankChange: 1 });
+    expect(recomputed['p1']).toEqual({ rank: 2, rankChange: -1 });
   });
 });

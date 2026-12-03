@@ -32,7 +32,8 @@ const { mockRepoInstance } = vi.hoisted(() => {
       resetPlayers: vi.fn(),
       removePlayer: vi.fn(),
       setPlayerBlock: vi.fn(),
-      updateRanks: vi.fn()
+      updateRanks: vi.fn(),
+      setProjectorLeaderboard: vi.fn()
     }
   };
 });
@@ -101,6 +102,9 @@ describe('animatorService & authService', () => {
 
     await animatorService.setPlayerBlock('G1', 'P1', 2);
     expect(mockRepoInstance.setPlayerBlock).toHaveBeenCalledWith('G1', 'P1', 2);
+
+    await animatorService.setProjectorLeaderboard('G1', true);
+    expect(mockRepoInstance.setProjectorLeaderboard).toHaveBeenCalledWith('G1', true);
   });
 
   it('listener methods delegate properly', () => {

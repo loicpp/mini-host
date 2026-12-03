@@ -1,6 +1,7 @@
 import { useGameStore } from '../general/stores/game';
 import { useMusicStore } from '../general/stores/music';
-import { usePlayerStore } from '../general/stores/player';
+import { usePlayerStore, createEmptyCurrentGameHistory } from '../general/stores/player';
+import { useUiStore } from '../general/stores/ui';
 import { animatorService } from '../../../services/animatorService';
 import { musicManager } from '../../../services/music/MusicManager';
 import { useDialog } from '../general/useDialog';
@@ -12,7 +13,8 @@ export function useGameState() {
   const { showConfirm } = useDialog();
   const { gameId, status, nextTrackInfo, gameSettings } = useGameStore();
   const { selectedTrack, searchQuery, playedTracks } = useMusicStore();
-  const { pendingPoints, pendingBonuses, lastAwardedBonuses, players } = usePlayerStore();
+  const { pendingPoints, pendingBonuses, lastAwardedPoints, lastAwardedBonuses, autoCorrectResults, wasAutoCorrected, responseOrder, currentGameHistory, players } = usePlayerStore();
+  const { isProjectorLeaderboardVisible } = useUiStore();
 
   const nextRound = async () => {
     try {
@@ -40,11 +42,15 @@ export function useGameState() {
     }
 
     status.value = 'waiting';
+    isProjectorLeaderboardVisible.value = false;
     nextTrackInfo.value.answer = '';
     searchQuery.value = '';
     pendingPoints.value = {};
     pendingBonuses.value = {};
     lastAwardedBonuses.value = {};
+    autoCorrectResults.value = {};
+    wasAutoCorrected.value = false;
+    responseOrder.value = [];
     
     try {
       await animatorService.clearPlayerAnswers(gameId.value);
@@ -58,6 +64,7 @@ export function useGameState() {
   const endGame = async () => {
     if (await showConfirm({ title: t('dialogs.stop_game.title'), message: t('dialogs.stop_game.message'), confirmText: t('dialogs.stop_game.confirm'), confirmVariant: "danger" })) {
       status.value = 'finished';
+      isProjectorLeaderboardVisible.value = false;
       try { await musicManager.stop(); } catch { console.warn("Could not stop music"); }
 
       try {
@@ -96,17 +103,26 @@ export function useGameState() {
 
   const restartGame = async () => {
     status.value = 'waiting';
+    isProjectorLeaderboardVisible.value = false;
     try { await musicManager.stop(); } catch { console.warn("Could not stop music"); }
     nextTrackInfo.value.answer = '';
     searchQuery.value = '';
     selectedTrack.value = null;
     pendingPoints.value = {};
+    pendingBonuses.value = {};
+    lastAwardedPoints.value = {};
+    lastAwardedBonuses.value = {};
+    autoCorrectResults.value = {};
+    wasAutoCorrected.value = false;
+    responseOrder.value = [];
+    currentGameHistory.value = createEmptyCurrentGameHistory(gameId.value);
     
     try {
       await animatorService.resetPlayers(gameId.value);
     } catch {
       console.warn("Could not reset players");
     }
+    await localBackendService.clearCurrentGameHistory();
     await animatorService.updateGameState(gameId.value, 'waiting', null);
     
     playedTracks.value = [];

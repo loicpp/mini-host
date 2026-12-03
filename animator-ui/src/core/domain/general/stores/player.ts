@@ -1,5 +1,13 @@
 import { ref } from 'vue';
-import { Players } from '../../models/Game';
+import { Players, CurrentGameHistory } from '../../models/Game';
+
+export function createEmptyCurrentGameHistory(gameId: string = ''): CurrentGameHistory {
+  return {
+    gameId,
+    rounds: [],
+    manualAdjustments: []
+  };
+}
 
 const players = ref<Players>({});
 const pressedBuzzer = ref<string | null>(null);
@@ -9,6 +17,8 @@ const pendingBonuses = ref<Record<string, boolean>>({});
 const lastAwardedBonuses = ref<Record<string, boolean>>({});
 const autoCorrectResults = ref<Record<string, boolean>>({});
 const wasAutoCorrected = ref(false);
+const responseOrder = ref<string[]>([]);
+const currentGameHistory = ref<CurrentGameHistory>(createEmptyCurrentGameHistory());
 
 export function usePlayerStore() {
   return {
@@ -20,5 +30,7 @@ export function usePlayerStore() {
     lastAwardedBonuses,
     autoCorrectResults,
     wasAutoCorrected,
+    responseOrder,
+    currentGameHistory,
   };
 }

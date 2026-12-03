@@ -41,3 +41,15 @@ class StoragePort(ABC):
     @abstractmethod
     def load_history(self) -> List[Dict[str, Any]]:
         pass
+
+    @abstractmethod
+    def save_current_game_history(self, history_data: Dict[str, Any]) -> None:
+        pass
+
+    @abstractmethod
+    def load_current_game_history(self) -> Dict[str, Any]:
+        pass
+
+    @abstractmethod
+    def clear_current_game_history(self) -> None:
+        pass

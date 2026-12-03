@@ -6,6 +6,7 @@ import { useGamePlayers } from './useGamePlayers';
 export interface ModalsState {
   isSettingsDrawerOpen: Ref<boolean>;
   isPlayerActionsModalOpen: Ref<boolean>;
+  isPlayerHistoryModalOpen?: Ref<boolean>;
   isPlayersModalOpen: Ref<boolean>;
   isTempTrackModalOpen: Ref<boolean>;
 }
@@ -41,6 +42,11 @@ export function useGameKeyboardShortcuts(
         e.stopPropagation();
         modals.isSettingsDrawerOpen.value = false;
         return;
+      } else if (modals.isPlayerHistoryModalOpen?.value) {
+        e.preventDefault();
+        e.stopPropagation();
+        modals.isPlayerHistoryModalOpen.value = false;
+        return;
       } else if (modals.isPlayerActionsModalOpen.value) {
         e.preventDefault();
         e.stopPropagation();
@@ -64,6 +70,11 @@ export function useGameKeyboardShortcuts(
         e.preventDefault();
         e.stopPropagation();
         actions.savePlayerActions();
+        return;
+      } else if (modals.isPlayerHistoryModalOpen?.value) {
+        e.preventDefault();
+        e.stopPropagation();
+        modals.isPlayerHistoryModalOpen.value = false;
         return;
       } else if (modals.isPlayersModalOpen.value) {
         e.preventDefault();
@@ -111,6 +122,9 @@ export function useGameKeyboardShortcuts(
           e.preventDefault();
           actions.handleAutoCorrect();
         }
+      } else if (status.value === 'playing' && gameSettings.value.mode === 'text') {
+        e.preventDefault();
+        actions.handleAutoCorrect();
       } else if (status.value === 'waiting') {
         if (selectedTrack.value) {
           e.preventDefault();

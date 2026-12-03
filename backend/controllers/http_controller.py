@@ -46,6 +46,14 @@ def register_routes(app: Flask, api: AnimatorApi):
             return jsonify(api.save_game_state(request.json))
         return jsonify(api.load_game_state())
 
+    @app.route('/api/game/history', methods=['GET', 'POST', 'DELETE'])
+    def current_game_history_api():
+        if request.method == 'POST':
+            return jsonify(api.save_current_game_history(request.json or {}))
+        if request.method == 'DELETE':
+            return jsonify(api.clear_current_game_history())
+        return jsonify(api.load_current_game_history())
+
     @app.route('/api/history', methods=['GET', 'POST'])
     def history_api():
         if request.method == 'POST':
