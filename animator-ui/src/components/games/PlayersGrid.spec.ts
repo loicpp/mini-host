@@ -156,4 +156,15 @@ describe('PlayersGrid.vue text mode live correction & response order', () => {
     expect(toggleLabel.attributes('title')).toBeUndefined();
     expect(toggleInput.attributes('disabled')).toBeUndefined();
   });
+
+  it('displays the full player name without ellipsis truncation', () => {
+    players.value = {
+      p1: { name: 'Super Long Player Name That Should Not Truncate', score: 3, currentGuess: { title: 'Track 1', artist: 'A1', submittedAt: 1000 } }
+    };
+    const wrapper = mountGrid('reviewing');
+    const nameEl = wrapper.find('h4');
+    expect(nameEl.text()).toBe('Super Long Player Name That Should Not Truncate');
+    expect(nameEl.classes()).not.toContain('truncate');
+    expect(nameEl.classes()).toContain('break-words');
+  });
 });

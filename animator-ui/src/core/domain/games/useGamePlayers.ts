@@ -206,9 +206,20 @@ export function useGamePlayers() {
   });
 
   const sortedPlayersList = computed(() => {
-    return Object.keys(allDisplayedPlayers.value)
+    const list = Object.keys(allDisplayedPlayers.value)
       .map(id => ({ id, ...allDisplayedPlayers.value[id] }))
-      .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+      .sort((a, b) => {
+        if (!!a.excluded !== !!b.excluded) return a.excluded ? 1 : -1;
+        const scoreDiff = (b.score || 0) - (a.score || 0);
+        if (scoreDiff !== 0) return scoreDiff;
+        return (a.name || '').localeCompare(b.name || '');
+      });
+
+    let rankCounter = 0;
+    return list.map(p => ({
+      ...p,
+      currentRank: p.excluded ? null : ++rankCounter
+    }));
   });
 
   const playersRoundResults = computed(() => {

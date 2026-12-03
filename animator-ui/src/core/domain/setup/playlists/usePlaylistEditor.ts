@@ -11,7 +11,7 @@ const BASE_URL = `${import.meta.env.VITE_BACKEND_URL}/api`;
 export function usePlaylistEditor(savePlaylistsCallback: () => Promise<void>) {
   const { showAlert } = useDialog();
   const { t } = useI18n();
-  const { autoCertifyTrack } = useTrackCertifier();
+  const { autoCertifyTrack, certifyLocalTrackWithMetadata } = useTrackCertifier();
 
   const selectedPlaylist = ref<Playlist | null>(null);
   
@@ -169,11 +169,57 @@ export function usePlaylistEditor(savePlaylistsCallback: () => Promise<void>) {
       year: newTrack.value.year,
       url: pendingLocalPath.value,
       source: 'local',
-      isCertified: newTrack.value.isCertified
+      isCertified: newTrack.value.isCertified,
+      ...(newTrack.value.itunesSuggestion ? { itunesSuggestion: newTrack.value.itunesSuggestion } : {})
     });
     
     clearSelectedTrack();
     await savePlaylistsCallback();
+  };
+
+  const readAndVerifyLocalTrack = async (path: string): Promise<Track> => {
+    const filename = path.split(/[\/\\]/).pop() || '';
+    const nameWithoutExt = filename.replace(/\.[^/.]+$/, "");
+
+    let title = nameWithoutExt;
+    let artist = "Artiste Inconnu";
+    let year: number | undefined;
+    let hasTitle = false;
+    let hasArtist = false;
+    let hasYear = false;
+
+    try {
+      const streamUrl = `${BASE_URL}/stream?path=${encodeURIComponent(path)}`;
+      const tags = await readTagsFromUrl(streamUrl);
+      if (tags) {
+        if (tags.title && tags.title.trim()) {
+          title = tags.title.trim();
+          hasTitle = true;
+        }
+        if (tags.artist && tags.artist.trim() && !/^(artiste inconnu|unknown artist|unknown)$/i.test(tags.artist.trim())) {
+          artist = tags.artist.trim();
+          hasArtist = true;
+        }
+        if (tags.year) {
+          year = tags.year;
+          hasYear = true;
+        }
+      }
+    } catch (_e) {
+      console.warn("Could not extract ID3 tags from file:", _e);
+    }
+
+    const trackWithMeta: Track = {
+      id: path,
+      title: title.trim() || 'Titre Inconnu',
+      artist: artist.trim() || 'Artiste Inconnu',
+      year,
+      url: path,
+      source: 'local',
+      isCertified: false
+    };
+
+    return certifyLocalTrackWithMetadata(trackWithMeta, { hasTitle, hasArtist, hasYear });
   };
 
   const addLocalTrackFileFirst = async () => {
@@ -183,40 +229,9 @@ export function usePlaylistEditor(savePlaylistsCallback: () => Promise<void>) {
       const paths = await res.json();
       if (Array.isArray(paths) && paths.length > 0) {
         const path = paths[0];
-        
-        const filename = path.split(/[\/\\]/).pop() || '';
-        const nameWithoutExt = filename.replace(/\.[^/.]+$/, "");
-        
-        let title = nameWithoutExt;
-        let artist = "Artiste Inconnu";
-        let year: number | undefined;
-        
-        try {
-          const streamUrl = `${BASE_URL}/stream?path=${encodeURIComponent(path)}`;
-          const tags = await readTagsFromUrl(streamUrl);
-          if (tags) {
-            if (tags.title) title = tags.title;
-            if (tags.artist) artist = tags.artist;
-            if (tags.year) year = tags.year;
-          }
-        } catch (_e) {
-          console.warn("Could not extract ID3 tags from file:", _e);
-        }
-        
         pendingLocalPath.value = path;
-        
-        const trackWithMeta = {
-          title,
-          artist,
-          year,
-          url: path,
-          source: 'local' as const,
-          isCertified: false
-        };
-        newTrack.value = { ...trackWithMeta };
-        
-        const certified = await autoCertifyTrack({ ...trackWithMeta });
-        newTrack.value = { ...trackWithMeta, ...certified };
+        const verifiedTrack = await readAndVerifyLocalTrack(path);
+        newTrack.value = { ...verifiedTrack };
       }
     } catch (_e) {
       console.error("Error opening file dialog", _e);
@@ -229,39 +244,9 @@ export function usePlaylistEditor(savePlaylistsCallback: () => Promise<void>) {
     
     for (const path of paths) {
       if (selectedPlaylist.value.tracks.some(t => t.url === path)) continue;
-  
-      const filename = path.split(/[\/\\]/).pop() || '';
-      const nameWithoutExt = filename.replace(/\.[^/.]+$/, "");
-      
-      let title = nameWithoutExt;
-      let artist = "Artiste Inconnu";
-      let year: number | undefined;
-      
-      try {
-        const streamUrl = `${BASE_URL}/stream?path=${encodeURIComponent(path)}`;
-        const tags = await readTagsFromUrl(streamUrl);
-        if (tags) {
-          if (tags.title) title = tags.title;
-          if (tags.artist) artist = tags.artist;
-          if (tags.year) year = tags.year;
-        }
-      } catch (_e) {
-        console.warn("Could not read tags for", path);
-      }
-      
-      let newTrackData = {
-        id: path,
-        title: title.trim() || 'Titre Inconnu',
-        artist: artist.trim() || 'Artiste Inconnu',
-        year,
-        url: path,
-        source: 'local' as const,
-        isCertified: false
-      };
-      
-      if (!checkForDuplicate(newTrackData, path)) {
-        newTrackData = await autoCertifyTrack(newTrackData as any) as any;
-        selectedPlaylist.value.tracks.unshift(newTrackData);
+      const verifiedTrack = await readAndVerifyLocalTrack(path);
+      if (!checkForDuplicate(verifiedTrack, path)) {
+        selectedPlaylist.value.tracks.unshift(verifiedTrack);
         addedCount++;
       }
     }

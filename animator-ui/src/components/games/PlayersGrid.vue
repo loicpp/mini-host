@@ -28,9 +28,9 @@
         'border-[rgba(0,0,0,0.07)] bg-white'
       }`"
     >
-      <div class="flex justify-between items-center pb-2 border-b border-[rgba(0,0,0,0.06)]">
-        <h4 class="font-bold text-primary truncate max-w-[150px]">{{ player.name }}</h4>
-        <span class="font-black text-[#FFBA49] tabular-nums">{{ player.score || 0 }} {{ $t('gameroom.pts') }}</span>
+      <div class="flex justify-between items-start gap-2 pb-2 border-b border-[rgba(0,0,0,0.06)]">
+        <h4 class="font-bold text-primary break-words min-w-0 leading-snug">{{ player.name }}</h4>
+        <span class="font-black text-[#FFBA49] tabular-nums shrink-0">{{ player.score || 0 }} {{ $t('gameroom.pts') }}</span>
       </div>
       
       <div class="min-h-[80px] bg-muted/50 rounded-xl p-3 flex flex-col justify-center relative" v-if="player.hasAnswered">

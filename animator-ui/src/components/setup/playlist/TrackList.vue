@@ -14,7 +14,14 @@
       </div>
       
       <TransitionGroup name="list" tag="div" id="tracks-list" class="flex flex-col gap-3 relative">
-        <div v-for="(track, index) in tracks" :key="track.url" class="flex items-center justify-between p-4 bg-white border border-[rgba(0,0,0,0.08)] rounded-2xl shadow-sm hover:shadow-md transition-all duration-300">
+        <div
+          v-for="(track, index) in tracks"
+          :key="track.url"
+          :class="[
+            'flex items-center justify-between p-4 bg-white border border-[rgba(0,0,0,0.08)] rounded-2xl shadow-sm hover:shadow-md transition-all duration-300',
+            (openMismatchUrl === track.url || editingTrackIndex === index) ? 'z-30 relative' : 'relative'
+          ]"
+        >
           <div class="flex flex-col min-w-0 pr-4 flex-1">
             <div v-if="editingTrackIndex === index" class="flex items-center gap-2 w-full bg-slate-50 h-[60px] px-2 rounded-xl border border-slate-200 relative">
               <div class="relative z-50 flex-1 min-w-0">
@@ -49,8 +56,21 @@
                     </li>
                 </ul>
               </div>
+
+              <input
+                type="number"
+                v-model="editingYear"
+                min="1900"
+                max="2100"
+                step="1"
+                @keydown.enter="saveEditTrack"
+                @keydown.esc="cancelEditTrack"
+                :placeholder="$t('playlists.year_placeholder')"
+                class="w-20 bg-white border border-slate-200 text-sm shadow-sm px-2 py-1.5 rounded-lg font-bold text-primary text-center outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400 shrink-0"
+              />
               
-              <div class="flex items-center gap-2 shrink-0">
+              <div class="flex items-center gap-1.5 shrink-0">
+                <Btn size="sm" variant="primary" @click="saveEditTrack">{{ $t('playlists.ok') }}</Btn>
                 <Btn size="sm" variant="soft" @click="cancelEditTrack">{{ $t('playlists.cancel') }}</Btn>
               </div>
             </div>
@@ -62,7 +82,15 @@
               >
                 <div class="flex items-center gap-1.5 min-w-0 w-full">
                   <span class="font-bold text-primary truncate text-base">{{ track.title }}</span>
-                  <span v-if="track.isCertified" :title="$t('playlists.certified')" class="flex shrink-0">
+                  <ItunesMismatchPopover
+                    v-if="track.itunesSuggestion && track.itunesSuggestion.mismatches?.length"
+                    :track="track"
+                    :isOpen="openMismatchUrl === track.url"
+                    @toggle="toggleMismatchMenu(track.url)"
+                    @accept="acceptMismatch(index, track)"
+                    @ignore="ignoreMismatch(index, track)"
+                  />
+                  <span v-else-if="track.isCertified" :title="$t('playlists.certified')" class="flex shrink-0">
                     <BadgeCheck class="w-4.5 h-4.5 text-blue-500 fill-blue-50" />
                   </span>
                   <Edit3 class="w-3.5 h-3.5 text-blue-500 opacity-0 group-hover:opacity-100 transition-opacity shrink-0"/>
@@ -90,12 +118,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, nextTick } from 'vue';
+import { ref, nextTick, onMounted, onUnmounted } from 'vue';
 import { PlayCircle, BadgeCheck, Edit3, Play, Square, Trash2 } from '@lucide/vue';
 import Btn from '../../ui/Btn.vue';
 import TextInput from '../../ui/TextInput.vue';
+import ItunesMismatchPopover from './ItunesMismatchPopover.vue';
 import { Track } from '../../../core/domain/setup/types/playlist';
 import { useTrackSearch } from '../../../core/domain/setup/playlists/useTrackSearch';
+import { applyItunesSuggestionToTrack, ignoreItunesSuggestionOnTrack } from '../../../core/domain/setup/playlists/useTrackCertifier';
 
 const props = defineProps<{
   tracks: Track[];
@@ -115,12 +145,53 @@ const { searchQuery, suggestions, isSearching, handleSearch, handleSearchBlur, c
 
 const editingTrackIndex = ref<number | null>(null);
 const editingTrackData = ref<{title: string, artist: string, year?: number, isCertified?: boolean}>({ title: '', artist: '', isCertified: false });
+const editingYear = ref<string>('');
+const initialEditQuery = ref<string>('');
 const editTrackInput = ref<any>(null);
+const openMismatchUrl = ref<string | null>(null);
+
+const toggleMismatchMenu = (url: string) => {
+  openMismatchUrl.value = openMismatchUrl.value === url ? null : url;
+};
+
+const closeMismatchMenu = () => {
+  openMismatchUrl.value = null;
+};
+
+onMounted(() => {
+  document.addEventListener('click', closeMismatchMenu);
+});
+
+onUnmounted(() => {
+  document.removeEventListener('click', closeMismatchMenu);
+});
+
+const acceptMismatch = (index: number, track: Track) => {
+  emit('update-track', index, applyItunesSuggestionToTrack(track));
+  openMismatchUrl.value = null;
+};
+
+const ignoreMismatch = (index: number, track: Track) => {
+  emit('update-track', index, ignoreItunesSuggestionOnTrack(track));
+  openMismatchUrl.value = null;
+};
+
+const parseYearInput = (raw: string): number | undefined => {
+  const trimmed = String(raw ?? '').trim();
+  if (!trimmed) return undefined;
+  const parsed = parseInt(trimmed, 10);
+  if (Number.isNaN(parsed) || parsed < 1000 || parsed > 9999) return undefined;
+  return parsed;
+};
 
 const startEditTrack = async (index: number, track: Track) => {
+  openMismatchUrl.value = null;
   editingTrackIndex.value = index;
   editingTrackData.value = { title: track.title, artist: track.artist, year: track.year, isCertified: track.isCertified };
-  searchQuery.value = `${track.title} - ${track.artist}`;
+  editingYear.value = track.year ? String(track.year) : '';
+  const initialQuery = `${track.title} - ${track.artist}`;
+  initialEditQuery.value = initialQuery;
+  searchQuery.value = initialQuery;
   suggestions.value = [];
   handleSearch('local');
   await nextTick();
@@ -143,7 +214,8 @@ const selectSuggestion = (item: {title: string, artist: string, year?: number}) 
   
   // Directly emit the update here to avoid applyCustomEditSearch overwriting it
   if (editingTrackIndex.value !== null) {
-    const originalTrack = props.tracks[editingTrackIndex.value];
+    const originalTrack = { ...props.tracks[editingTrackIndex.value] };
+    delete originalTrack.itunesSuggestion;
     emit('update-track', editingTrackIndex.value, {
       ...originalTrack,
       title: editingTrackData.value.title,
@@ -173,17 +245,18 @@ const applyCustomEditSearch = () => {
 };
 
 const saveEditTrack = () => {
-  if (searchQuery.value.trim()) {
+  if (searchQuery.value.trim() && searchQuery.value.trim() !== initialEditQuery.value.trim()) {
     applyCustomEditSearch();
   }
   
   if (editingTrackIndex.value !== null) {
-    const originalTrack = props.tracks[editingTrackIndex.value];
+    const originalTrack = { ...props.tracks[editingTrackIndex.value] };
+    delete originalTrack.itunesSuggestion;
     emit('update-track', editingTrackIndex.value, {
       ...originalTrack,
       title: editingTrackData.value.title,
       artist: editingTrackData.value.artist,
-      year: editingTrackData.value.year,
+      year: parseYearInput(editingYear.value),
       isCertified: editingTrackData.value.isCertified
     });
     editingTrackIndex.value = null;

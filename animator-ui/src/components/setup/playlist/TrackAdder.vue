@@ -57,7 +57,16 @@
           <div v-if="!isEditingTrack" class="flex flex-col flex-1 min-w-0 mr-4">
               <strong class="flex items-center gap-2" :class="playlistType === 'local' ? 'text-amber-900' : 'text-blue-900'">
                   <span class="truncate">{{ newTrack.title }}</span>
-                  <span id="track-certification" v-if="newTrack.isCertified" :title="$t('playlists.certified')" class="flex shrink-0">
+                  <ItunesMismatchPopover
+                    v-if="newTrack.itunesSuggestion && newTrack.itunesSuggestion.mismatches?.length"
+                    buttonId="track-certification"
+                    :track="newTrack"
+                    :isOpen="isMismatchMenuOpen"
+                    @toggle="isMismatchMenuOpen = !isMismatchMenuOpen"
+                    @accept="acceptNewTrackMismatch"
+                    @ignore="ignoreNewTrackMismatch"
+                  />
+                  <span id="track-certification" v-else-if="newTrack.isCertified" :title="$t('playlists.certified')" class="flex shrink-0">
                     <BadgeCheck class="w-4 h-4 text-blue-500 fill-blue-50" />
                   </span>
                   <span id="track-certification" v-else :title="$t('playlists.not_certified')" class="flex shrink-0">
@@ -67,37 +76,50 @@
               <span v-if="newTrack.artist || newTrack.year" class="text-sm truncate" :class="playlistType === 'local' ? 'text-amber-700' : 'text-blue-700'">{{ newTrack.artist }}<template v-if="newTrack.year">{{ newTrack.artist ? ' - ' : '' }}{{ newTrack.year }}</template></span>
           </div>
           
-          <div v-else class="flex-1 min-w-0 mr-4 relative z-50">
-              <TextInput 
-                ref="editInput"
-                v-model="searchQuery" 
-                @input="onSearchInput"
-                @focus="onSearchInput"
+          <div v-else class="flex-1 min-w-0 mr-2 flex items-center gap-2 relative z-50">
+              <div class="flex-1 min-w-0 relative">
+                <TextInput 
+                  ref="editInput"
+                  v-model="searchQuery" 
+                  @input="onSearchInput"
+                  @focus="onSearchInput"
+                  @keydown.enter="saveEdit"
+                  @keydown.esc="clearSearch"
+                  @blur="handleSearchBlur"
+                  :placeholder="$t('playlists.search_itunes_placeholder')" 
+                  inputClass="bg-white border border-slate-200 text-sm shadow-sm px-3 py-1.5 rounded-lg font-bold text-primary"
+                  focusClass="focus:border-blue-400 focus:ring-1 focus:ring-blue-400"
+                  clearable
+                />
+                <div v-if="isSearching" class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 border-2 border-blue-200 border-t-blue-500 rounded-full animate-spin"></div>
+                
+                <ul v-if="suggestions.length > 0" class="absolute top-full mt-1 left-0 right-0 bg-white border border-[rgba(0,0,0,0.08)] rounded-xl shadow-xl overflow-hidden max-h-[200px] overflow-y-auto z-50">
+                    <li 
+                      v-for="(item, sIdx) in suggestions" 
+                      :key="sIdx"
+                      @mousedown.prevent="selectSuggestionForEdit(item)"
+                      class="flex items-center gap-3 p-2 hover:bg-muted cursor-pointer border-b border-muted transition-colors last:border-b-0"
+                      :title="item.title + ' - ' + item.artist"
+                    >
+                      <img v-if="item.coverUrl" :src="item.coverUrl" alt="cover" class="w-8 h-8 rounded-md object-cover flex-shrink-0 bg-muted" />
+                      <div class="flex flex-col min-w-0">
+                        <span class="font-bold text-primary truncate text-sm">{{ item.title }}</span>
+                        <span class="text-xs text-muted-foreground truncate">{{ item.artist }}<template v-if="item.year"> - {{ item.year }}</template></span>
+                      </div>
+                    </li>
+                </ul>
+              </div>
+              <input
+                type="number"
+                v-model="editingYear"
+                min="1900"
+                max="2100"
+                step="1"
                 @keydown.enter="saveEdit"
-                @keydown.esc="clearSearch"
-                @blur="handleSearchBlur"
-                :placeholder="$t('playlists.search_itunes_placeholder')" 
-                inputClass="bg-white border border-slate-200 text-sm shadow-sm px-3 py-1.5 rounded-lg font-bold text-primary"
-                focusClass="focus:border-blue-400 focus:ring-1 focus:ring-blue-400"
-                clearable
+                @keydown.esc="cancelEdit"
+                :placeholder="$t('playlists.year_placeholder')"
+                class="w-20 bg-white border border-slate-200 text-sm shadow-sm px-2 py-1.5 rounded-lg font-bold text-primary text-center outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400 shrink-0"
               />
-              <div v-if="isSearching" class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 border-2 border-blue-200 border-t-blue-500 rounded-full animate-spin"></div>
-              
-              <ul v-if="suggestions.length > 0" class="absolute top-full mt-1 left-0 right-0 bg-white border border-[rgba(0,0,0,0.08)] rounded-xl shadow-xl overflow-hidden max-h-[200px] overflow-y-auto z-50">
-                  <li 
-                    v-for="(item, sIdx) in suggestions" 
-                    :key="sIdx"
-                    @mousedown.prevent="selectSuggestionForEdit(item)"
-                    class="flex items-center gap-3 p-2 hover:bg-muted cursor-pointer border-b border-muted transition-colors last:border-b-0"
-                    :title="item.title + ' - ' + item.artist"
-                  >
-                    <img v-if="item.coverUrl" :src="item.coverUrl" alt="cover" class="w-8 h-8 rounded-md object-cover flex-shrink-0 bg-muted" />
-                    <div class="flex flex-col min-w-0">
-                      <span class="font-bold text-primary truncate text-sm">{{ item.title }}</span>
-                      <span class="text-xs text-muted-foreground truncate">{{ item.artist }}<template v-if="item.year"> - {{ item.year }}</template></span>
-                    </div>
-                  </li>
-              </ul>
           </div>
           
           <div class="flex items-center gap-2 shrink-0">
@@ -107,6 +129,7 @@
                   </button>
               </template>
               <template v-else>
+                  <Btn size="sm" variant="primary" @click="saveEdit">{{ $t('playlists.ok') }}</Btn>
                   <Btn size="sm" variant="soft" @click="cancelEdit">{{ $t('playlists.cancel') }}</Btn>
               </template>
               <button v-if="!isEditingTrack" @click="clear" class="text-red-400 hover:text-red-600 p-1.5 hover:bg-red-50 rounded-lg flex items-center justify-center transition-colors outline-none" :title="$t('playlists.cancel_add')">
@@ -136,13 +159,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, nextTick, watch, onMounted } from 'vue';
+import { ref, nextTick, watch, onMounted, onUnmounted } from 'vue';
 import { PlusCircle, FolderOpen, FileAudio, FolderPlus, BadgeCheck, XCircle, X, Edit3, Plus } from '@lucide/vue';
 import Btn from '../../ui/Btn.vue';
 import TextInput from '../../ui/TextInput.vue';
+import ItunesMismatchPopover from './ItunesMismatchPopover.vue';
 import { Track } from '../../../core/domain/setup/types/playlist';
 import { useTrackSearch } from '../../../core/domain/setup/playlists/useTrackSearch';
-import { useTrackCertifier } from '../../../core/domain/setup/playlists/useTrackCertifier';
+import { useTrackCertifier, applyItunesSuggestionToTrack, ignoreItunesSuggestionOnTrack } from '../../../core/domain/setup/playlists/useTrackCertifier';
 
 const props = defineProps<{
   playlistType?: 'soundcloud' | 'local';
@@ -167,10 +191,39 @@ const { searchQuery, suggestions, isSearching, handleSearch, handleSearchBlur, c
 const { autoCertifyTrack } = useTrackCertifier();
 
 const isEditingTrack = ref(false);
+const editingYear = ref<string>('');
+const initialEditQuery = ref<string>('');
+const isMismatchMenuOpen = ref(false);
 const editInput = ref<any>(null);
 const searchInputRef = ref<any>(null);
 const urlInputRef = ref<any>(null);
 const selectedSuggestionIndex = ref(-1);
+
+const closeMismatchMenu = () => {
+  isMismatchMenuOpen.value = false;
+};
+
+onUnmounted(() => {
+  document.removeEventListener('click', closeMismatchMenu);
+});
+
+const acceptNewTrackMismatch = () => {
+  emit('update:newTrack', applyItunesSuggestionToTrack(props.newTrack));
+  isMismatchMenuOpen.value = false;
+};
+
+const ignoreNewTrackMismatch = () => {
+  emit('update:newTrack', ignoreItunesSuggestionOnTrack(props.newTrack));
+  isMismatchMenuOpen.value = false;
+};
+
+const parseYearInput = (raw: string): number | undefined => {
+  const trimmed = String(raw ?? '').trim();
+  if (!trimmed) return undefined;
+  const parsed = parseInt(trimmed, 10);
+  if (Number.isNaN(parsed) || parsed < 1000 || parsed > 9999) return undefined;
+  return parsed;
+};
 
 watch(suggestions, () => {
   selectedSuggestionIndex.value = -1;
@@ -237,6 +290,7 @@ watch(() => props.newTrack.url, (newUrl, oldUrl) => {
 });
 
 onMounted(() => {
+  document.addEventListener('click', closeMismatchMenu);
   if (props.initialSearchQuery && !props.newTrack.title) {
     searchQuery.value = props.initialSearchQuery;
     handleSearch(props.playlistType || 'soundcloud');
@@ -287,23 +341,45 @@ const selectSuggestion = async (item: {title: string, artist: string, year?: num
 };
 
 const startEdit = async () => {
+  isMismatchMenuOpen.value = false;
   isEditingTrack.value = true;
-  searchQuery.value = `${props.newTrack.title} ${props.newTrack.artist}`.trim();
+  const initialQuery = `${props.newTrack.title} - ${props.newTrack.artist}`.trim();
+  initialEditQuery.value = initialQuery;
+  searchQuery.value = initialQuery;
+  editingYear.value = props.newTrack.year ? String(props.newTrack.year) : '';
   handleSearch('local'); // use iTunes for editing metadata
   await nextTick();
   editInput.value?.focus();
 };
 
 const selectSuggestionForEdit = (item: {title: string, artist: string, year?: number}) => {
-  emit('update:newTrack', { ...props.newTrack, title: item.title, artist: item.artist, year: item.year, isCertified: true });
+  const updated: Track = { ...props.newTrack, title: item.title, artist: item.artist, year: item.year, isCertified: true };
+  delete updated.itunesSuggestion;
+  emit('update:newTrack', updated);
   isEditingTrack.value = false;
   clearSearch();
 };
 
 const saveEdit = () => {
-  if (searchQuery.value.trim()) {
-    applyCustomSearch();
+  const validYear = parseYearInput(editingYear.value);
+  const queryTrimmed = searchQuery.value.trim();
+  if (queryTrimmed && queryTrimmed !== initialEditQuery.value.trim()) {
+    let title = queryTrimmed;
+    let artist = '';
+    if (queryTrimmed.includes('-')) {
+      const parts = queryTrimmed.split('-');
+      title = parts[0].trim();
+      artist = parts.slice(1).join('-').trim();
+    }
+    const updated: Track = { ...props.newTrack, title, artist, year: validYear, isCertified: false };
+    delete updated.itunesSuggestion;
+    emit('update:newTrack', updated);
+  } else {
+    const updated: Track = { ...props.newTrack, year: validYear };
+    delete updated.itunesSuggestion;
+    emit('update:newTrack', updated);
   }
+  clearSearch();
   isEditingTrack.value = false;
 };
 

@@ -185,7 +185,15 @@
     "theme_label": "Theme (Last.fm tag)",
     "track_count_label": "Number of tracks",
     "generate_error_title": "Error",
-    "generate_error_msg": "Could not generate the playlist."
+    "generate_error_msg": "Could not generate the playlist.",
+    "year_placeholder": "Year",
+    "itunes_mismatch_title": "iTunes Check",
+    "itunes_mismatch_tooltip": "Mismatch detected via iTunes: {details}",
+    "mismatch_field_title": "Title",
+    "mismatch_field_artist": "Artist",
+    "mismatch_field_year": "Year",
+    "accept_changes": "Accept",
+    "ignore_changes": "Ignore"
   },
   "login_screen": {
     "title": "Control Panel Login",

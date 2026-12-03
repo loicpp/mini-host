@@ -153,4 +153,21 @@ describe('useGamePlayers bonus feature', () => {
     expect(recomputed['p2']).toEqual({ rank: 1, rankChange: 1 });
     expect(recomputed['p1']).toEqual({ rank: 2, rankChange: -1 });
   });
+
+  it('sorts sortedPlayersList by score descending with rank and places excluded players last', () => {
+    players.value = {
+      p1: { name: 'Alice', score: 2 } as any,
+      p2: { name: 'Bob', score: 5 } as any,
+      p3: { name: 'Charlie', score: 10, excluded: true } as any,
+      p4: { name: 'Diana', score: 5 } as any
+    };
+
+    const { sortedPlayersList } = useGamePlayers();
+    expect(sortedPlayersList.value.map(p => ({ name: p.name, rank: p.currentRank }))).toEqual([
+      { name: 'Bob', rank: 1 },
+      { name: 'Diana', rank: 2 },
+      { name: 'Alice', rank: 3 },
+      { name: 'Charlie', rank: null }
+    ]);
+  });
 });

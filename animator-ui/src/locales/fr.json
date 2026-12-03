@@ -185,7 +185,15 @@
     "theme_label": "Thème (tag Last.fm)",
     "track_count_label": "Nombre de musiques",
     "generate_error_title": "Erreur",
-    "generate_error_msg": "Impossible de générer la playlist."
+    "generate_error_msg": "Impossible de générer la playlist.",
+    "year_placeholder": "Année",
+    "itunes_mismatch_title": "Vérification iTunes",
+    "itunes_mismatch_tooltip": "Différence détectée via iTunes : {details}",
+    "mismatch_field_title": "Titre",
+    "mismatch_field_artist": "Artiste",
+    "mismatch_field_year": "Année",
+    "accept_changes": "Accepter",
+    "ignore_changes": "Ignorer"
   },
   "login_screen": {
     "title": "Connexion Régie",

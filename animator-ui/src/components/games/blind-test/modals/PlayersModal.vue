@@ -18,7 +18,13 @@
           {{ $t('control_panel.no_players_connected') }}
         </div>
         <div v-for="player in sortedPlayersList" :key="player.id" :class="['rounded-xl border p-4 flex items-center justify-between gap-3 shrink-0', player.blockedTurns ? 'border-red-200 bg-red-50/50' : 'border-[rgba(0,0,0,0.08)] bg-[#f5f6fa]']">
-          <div class="flex items-center gap-2 flex-1 overflow-hidden">
+          <div class="flex items-center gap-3 flex-1 overflow-hidden">
+            <div
+              class="flex items-center justify-center min-w-8 px-1.5 h-8 rounded-full bg-white shadow-sm font-bold text-xs border border-gray-200 shrink-0 tabular-nums"
+              :class="player.excluded ? 'text-gray-400' : player.currentRank === 1 ? 'text-[#d99b26] border-amber-200 bg-amber-50' : 'text-gray-700'"
+            >
+              {{ player.excluded ? '—' : `#${player.currentRank}` }}
+            </div>
             <span class="font-bold text-primary text-lg truncate" :class="{'line-through opacity-50': player.excluded}">{{ player.name || $t('control_panel.anonymous') }}</span>
             <Badge v-if="player.excluded" color="purple" class="shrink-0">{{ $t('control_panel.excluded') }}</Badge>
             <Badge v-else-if="player.blockedTurns === -1" color="red" class="shrink-0">{{ $t('control_panel.blocked_permanent') }}</Badge>
