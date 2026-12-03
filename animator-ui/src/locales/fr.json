@@ -439,6 +439,12 @@
       "title": "Partie introuvable",
       "message": "Cette partie n'existe plus !"
     },
+    "version_mismatch": {
+      "title": "Version différente",
+      "message": "Cette partie a été créée avec une autre version de MiniHost ({gameVersion} alors que vous utilisez {currentVersion}). Reprendre cette partie peut entraîner des problèmes de compatibilité.",
+      "unknown_version": "version inconnue",
+      "confirm": "Continuer quand même"
+    },
     "playback_error": {
       "title": "Erreur de lecture",
       "message": "Erreur de lecture : {err}"

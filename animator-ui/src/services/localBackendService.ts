@@ -1,4 +1,4 @@
-import { LocalGameRepository, LocalGameData } from '../core/ports/LocalGameRepository';
+import { LocalGameRepository, LocalGameData, LastGameConfig } from '../core/ports/LocalGameRepository';
 import type { CurrentGameHistory } from '../core/domain/models/Game';
 
 
@@ -47,7 +47,7 @@ export const localBackendService: LocalGameRepository & {
     }
   },
 
-  async saveConfig(config: { lastGameId?: string }) {
+  async saveConfig(config: { lastGame?: LastGameConfig | null; language?: string; hasSeenTutorial?: boolean }) {
     try {
       await fetch(`${BASE_URL}/config`, {
         method: 'POST',

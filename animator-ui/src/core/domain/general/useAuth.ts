@@ -8,7 +8,7 @@ import { useDialog } from './useDialog';
 
 const { email, password, loginError, isLoggedIn } = useAuthStore();
 const { currentLanguage } = useUiStore();
-const { lastGameId } = useGameStore();
+const { lastGameId, lastGameVersion } = useGameStore();
 
 const BASE_URL = `${import.meta.env.VITE_BACKEND_URL}/api`;
 
@@ -26,8 +26,20 @@ export function useAuth() {
         // Charger uniquement les variables non-sensibles depuis l'API locale
         const configRes = await fetch(`${BASE_URL}/config`);
         const config = await configRes.json();
-        if (config && config.lastGameId) {
+        if (config && config.lastGame && config.lastGame.id) {
+          lastGameId.value = config.lastGame.id;
+          lastGameVersion.value = config.lastGame.version || null;
+          localStorage.setItem('minihost_last_game', config.lastGame.id);
+          if (config.lastGame.version) {
+            localStorage.setItem('minihost_last_game_version', config.lastGame.version);
+          } else {
+            localStorage.removeItem('minihost_last_game_version');
+          }
+        } else if (config && config.lastGameId) {
           lastGameId.value = config.lastGameId;
+          lastGameVersion.value = null;
+          localStorage.setItem('minihost_last_game', config.lastGameId);
+          localStorage.removeItem('minihost_last_game_version');
         }
       }
     } catch(e) {
@@ -47,8 +59,20 @@ export function useAuth() {
         const configRes = await fetch(`${BASE_URL}/config`);
         const config = await configRes.json();
         
-        if (config.lastGameId) {
+        if (config && config.lastGame && config.lastGame.id) {
+          lastGameId.value = config.lastGame.id;
+          lastGameVersion.value = config.lastGame.version || null;
+          localStorage.setItem('minihost_last_game', config.lastGame.id);
+          if (config.lastGame.version) {
+            localStorage.setItem('minihost_last_game_version', config.lastGame.version);
+          } else {
+            localStorage.removeItem('minihost_last_game_version');
+          }
+        } else if (config && config.lastGameId) {
           lastGameId.value = config.lastGameId;
+          lastGameVersion.value = null;
+          localStorage.setItem('minihost_last_game', config.lastGameId);
+          localStorage.removeItem('minihost_last_game_version');
         }
         return true;
       } catch (e) {

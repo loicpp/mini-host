@@ -56,9 +56,15 @@ export interface GameStateData {
   [key: string]: any;
 }
 
+export function formatAppVersion(rawVersion?: string | null): string {
+  const clean = (rawVersion || '0.0.0').trim().replace(/^v/i, '');
+  return `v${clean || '0.0.0'}`;
+}
+
 export interface GameData {
   secret?: string;
   ownerId?: string;
+  version?: string;
   data?: GameStateData;
   players?: Players;
   answer?: string;

@@ -10,9 +10,14 @@ export interface LocalGameData {
   error?: string;
 }
 
+export interface LastGameConfig {
+  id: string;
+  version?: string | null;
+}
+
 export interface LocalGameRepository {
   saveGameData(data: Partial<LocalGameData>): Promise<void>;
   loadGame(): Promise<LocalGameData | null>;
-  saveConfig(config: { lastGameId?: string }): Promise<void>;
+  saveConfig(config: { lastGame?: LastGameConfig | null; language?: string; hasSeenTutorial?: boolean }): Promise<void>;
   closeProjector(): Promise<void>;
 }

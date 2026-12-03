@@ -439,6 +439,12 @@
       "title": "Game not found",
       "message": "This game no longer exists!"
     },
+    "version_mismatch": {
+      "title": "Version mismatch",
+      "message": "This game was created with a different version of MiniHost ({gameVersion}, while you are running {currentVersion}). Resuming it may cause compatibility issues.",
+      "unknown_version": "unknown version",
+      "confirm": "Continue anyway"
+    },
     "playback_error": {
       "title": "Playback error",
       "message": "Playback error: {err}"

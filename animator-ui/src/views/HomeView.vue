@@ -23,7 +23,7 @@ import { useGameSession } from '../core/domain/games/useGameSession';
 import { animatorService } from '../services/animatorService';
 import { localBackendService } from '../services/localBackendService';
 
-const { lastGameId } = useGameStore();
+const { lastGameId, lastGameVersion } = useGameStore();
 
 const router = useRouter();
 const { logout } = useAuth();
@@ -39,8 +39,15 @@ onMounted(async () => {
       
       if (!gameData || (localData && localData.corrupted)) {
         lastGameId.value = null;
+        lastGameVersion.value = null;
         localStorage.removeItem('minihost_last_game');
+        localStorage.removeItem('minihost_last_game_version');
+        await localBackendService.saveConfig({ lastGame: null });
       } else {
+        if (gameData.version) {
+          lastGameVersion.value = gameData.version;
+          localStorage.setItem('minihost_last_game_version', gameData.version);
+        }
         verifiedLastGameId.value = lastGameId.value;
       }
     } catch (e) {

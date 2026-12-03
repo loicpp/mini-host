@@ -1,7 +1,7 @@
 import { db, auth } from '../firebase';
 import { ref, set, get, onValue, update, remove } from "firebase/database";
 import { GameRepository } from '../core/ports/GameRepository';
-import { GameSettings, TrackInfo, GameStatus, Players } from '../core/domain/models/Game';
+import { GameSettings, TrackInfo, GameStatus, Players, formatAppVersion } from '../core/domain/models/Game';
 
 export class FirebaseGameRepository implements GameRepository {
   async createGame(gameType: string, settings: GameSettings = {}) {
@@ -13,6 +13,7 @@ export class FirebaseGameRepository implements GameRepository {
     await set(gameRef, {
       secret: secret,
       ownerId: user ? user.uid : 'unknown',
+      version: formatAppVersion(import.meta.env.VITE_APP_VERSION),
       data: {
         status: 'waiting',
         settings: {

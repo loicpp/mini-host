@@ -12,14 +12,14 @@ import { sanitizeTracks } from './trackUtils';
 import { useProjector } from './useProjector';
 import { useGameState } from './useGameState';
 import { syncResponseOrder, recomputeRankingsFromHistory, restoreLastRoundStateFromHistory } from './useGamePlayers';
-import { GameSettings } from '../models/Game';
+import { GameSettings, formatAppVersion } from '../models/Game';
 import { BLIND_TEST_ADDITIONAL_OPTIONS } from './blind-test/types/blindTestOptions';
 
 export function useGameSession() {
   const { t } = useI18n();
   const { showAlert, showConfirm } = useDialog();
 
-  const { gameSettings, lastGameId, gameId, gameSecret, status, gameType, nextTrackInfo, currentStartTime } = useGameStore();
+  const { gameSettings, lastGameId, lastGameVersion, gameId, gameSecret, status, gameType, nextTrackInfo, currentStartTime } = useGameStore();
   const { currentSource, playedTracks, localTracks, selectedTrack, searchQuery, trackSort, sortDirection, hidePlayedTracks } = useMusicStore();
   const { players, pressedBuzzer, responseOrder, currentGameHistory, lastAwardedPoints, lastAwardedBonuses } = usePlayerStore();
   const { isProjectorOpen, isProjectorLeaderboardVisible } = useUiStore();
@@ -74,10 +74,14 @@ export function useGameSession() {
     lastAwardedBonuses.value = {};
     isProjectorLeaderboardVisible.value = false;
     
+    const appVersion = formatAppVersion(import.meta.env.VITE_APP_VERSION);
     await localBackendService.clearCurrentGameHistory();
     await localBackendService.saveGameData({ localTracks: localTracks.value, playedTracks: [] });
-    await localBackendService.saveConfig({ lastGameId: game.gameId });
+    await localBackendService.saveConfig({ lastGame: { id: game.gameId, version: appVersion } });
     lastGameId.value = game.gameId;
+    lastGameVersion.value = appVersion;
+    localStorage.setItem('minihost_last_game', game.gameId);
+    localStorage.setItem('minihost_last_game_version', appVersion);
     
     animatorService.listenToPlayers(gameId.value, (newPlayers) => {
       players.value = newPlayers;
@@ -94,15 +98,44 @@ export function useGameSession() {
     if (!lastGameId.value) return false;
     gameId.value = lastGameId.value;
     
+    let gameData: any = null;
     try {
-      const gameData = await animatorService.getGame(gameId.value);
+      gameData = await animatorService.getGame(gameId.value);
       
       if (!gameData) {
         await showAlert({ title: t('dialogs.game_not_found.title'), message: t('dialogs.game_not_found.message') });
         lastGameId.value = null;
+        lastGameVersion.value = null;
+        localStorage.removeItem('minihost_last_game');
+        localStorage.removeItem('minihost_last_game_version');
+        await localBackendService.saveConfig({ lastGame: null });
+        gameId.value = '';
         return false;
       }
+    } catch {
+      console.warn("Could not fetch game status from Firebase, falling back to 'waiting'");
+    }
 
+    const currentVersion = formatAppVersion(import.meta.env.VITE_APP_VERSION);
+    const savedVersion = gameData?.version || lastGameVersion.value || null;
+    if (savedVersion !== currentVersion) {
+      const confirmed = await showConfirm({
+        title: t('dialogs.version_mismatch.title'),
+        message: t('dialogs.version_mismatch.message', {
+          gameVersion: savedVersion || t('dialogs.version_mismatch.unknown_version'),
+          currentVersion
+        }),
+        confirmText: t('dialogs.version_mismatch.confirm'),
+        cancelText: t('app.cancel'),
+        confirmVariant: 'primary'
+      });
+      if (!confirmed) {
+        gameId.value = '';
+        return false;
+      }
+    }
+
+    if (gameData) {
       if (gameData.data?.settings) {
         gameSettings.value = gameData.data.settings;
       }
@@ -128,8 +161,7 @@ export function useGameSession() {
       }
 
       isProjectorLeaderboardVisible.value = !!gameData.data?.showFullLeaderboard;
-    } catch {
-      console.warn("Could not fetch game status from Firebase, falling back to 'waiting'");
+    } else {
       status.value = 'waiting';
     }
     
@@ -197,6 +229,11 @@ export function useGameSession() {
       const id = gameId.value;
       await leaveGame();
       await localBackendService.clearCurrentGameHistory();
+      lastGameId.value = null;
+      lastGameVersion.value = null;
+      localStorage.removeItem('minihost_last_game');
+      localStorage.removeItem('minihost_last_game_version');
+      await localBackendService.saveConfig({ lastGame: null });
       if (id) {
         await animatorService.deleteGame(id);
       }

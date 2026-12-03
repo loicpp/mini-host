@@ -15,16 +15,43 @@ class FileStorageAdapter(StoragePort):
             self.config_dir = config_dir
         os.makedirs(self.config_dir, exist_ok=True)
 
+    @staticmethod
+    def _normalize_config(config: Dict[str, Any]) -> Dict[str, Any]:
+        if not isinstance(config, dict):
+            return {}
+        normalized = dict(config)
+        if "lastGameId" in normalized:
+            legacy_id = normalized.pop("lastGameId")
+            if legacy_id and "lastGame" not in normalized:
+                normalized["lastGame"] = {"id": legacy_id, "version": None}
+        return normalized
+
     def save_config(self, config_data: Dict[str, Any]) -> None:
         try:
             current = self.load_config() or {}
             for k, v in config_data.items():
-                if v is None:
+                if k == "lastGameId":
+                    if v is None:
+                        current.pop("lastGame", None)
+                    else:
+                        current["lastGame"] = {"id": v, "version": None}
+                elif k == "lastGame":
+                    if v is None:
+                        current.pop("lastGame", None)
+                    elif isinstance(v, dict) and v.get("id"):
+                        current["lastGame"] = {
+                            "id": v.get("id"),
+                            "version": v.get("version")
+                        }
+                    else:
+                        current.pop("lastGame", None)
+                elif v is None:
                     current.pop(k, None)
                 else:
                     current[k] = v
-            with open(os.path.join(self.config_dir, "config.json"), "w") as f:
-                json.dump(current, f)
+            current.pop("lastGameId", None)
+            with open(os.path.join(self.config_dir, "config.json"), "w", encoding="utf-8") as f:
+                json.dump(current, f, ensure_ascii=False)
         except Exception:
             pass
 
@@ -38,8 +65,8 @@ class FileStorageAdapter(StoragePort):
                 shutil.copy(old_path, cfg_path)
                 
             if os.path.exists(cfg_path):
-                with open(cfg_path, "r") as f:
-                    return json.load(f)
+                with open(cfg_path, "r", encoding="utf-8") as f:
+                    return self._normalize_config(json.load(f))
         except Exception:
             pass
         return {}
