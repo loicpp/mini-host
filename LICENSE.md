@@ -328,25 +328,25 @@ This software uses the following open source libraries. We warmly thank their au
 - **Repository**: https://github.com/grpc/grpc-node
 - **Ecosystem**: JavaScript/TypeScript
 
-### @intlify/core-base (v11.4.2)
+### @intlify/core-base (v11.4.25)
 - **License**: MIT
 - **Author/Publisher**: kazuya kawaguchi
 - **Repository**: https://github.com/intlify/vue-i18n
 - **Ecosystem**: JavaScript/TypeScript
 
-### @intlify/devtools-types (v11.4.2)
+### @intlify/devtools-types (v11.4.25)
 - **License**: MIT
 - **Author/Publisher**: kazuya kawaguchi
 - **Repository**: https://github.com/intlify/vue-i18n
 - **Ecosystem**: JavaScript/TypeScript
 
-### @intlify/message-compiler (v11.4.2)
+### @intlify/message-compiler (v11.4.25)
 - **License**: MIT
 - **Author/Publisher**: kazuya kawaguchi
 - **Repository**: https://github.com/intlify/vue-i18n
 - **Ecosystem**: JavaScript/TypeScript
 
-### @intlify/shared (v11.4.2)
+### @intlify/shared (v11.4.25)
 - **License**: MIT
 - **Author/Publisher**: kazuya kawaguchi
 - **Repository**: https://github.com/intlify/vue-i18n
@@ -488,11 +488,6 @@ This software uses the following open source libraries. We warmly thank their au
 - **Repository**: https://github.com/DefinitelyTyped/DefinitelyTyped
 - **Ecosystem**: JavaScript/TypeScript
 
-### @types/qrcode (v1.5.6)
-- **License**: MIT
-- **Repository**: https://github.com/DefinitelyTyped/DefinitelyTyped
-- **Ecosystem**: JavaScript/TypeScript
-
 ### @vue/compiler-core (v3.5.39)
 - **License**: MIT
 - **Author/Publisher**: Evan You
@@ -553,10 +548,6 @@ This software uses the following open source libraries. We warmly thank their au
 - **Repository**: https://github.com/vuejs/core
 - **Ecosystem**: JavaScript/TypeScript
 
-### altgraph (v0.17.5)
-- **License**: MIT License
-- **Ecosystem**: Python
-
 ### animator-ui (v0.0.0)
 - **License**: UNLICENSED
 - **Ecosystem**: JavaScript/TypeScript
@@ -573,20 +564,8 @@ This software uses the following open source libraries. We warmly thank their au
 - **Repository**: https://github.com/chalk/ansi-styles
 - **Ecosystem**: JavaScript/TypeScript
 
-### anyio (v4.14.1)
-- **License**: MIT
-- **Ecosystem**: Python
-
 ### blinker (v1.9.0)
 - **License**: MIT License
-- **Ecosystem**: Python
-
-### bottle (v0.13.4)
-- **License**: MIT License
-- **Ecosystem**: Python
-
-### CacheControl (v0.14.4)
-- **License**: Apache-2.0
 - **Ecosystem**: Python
 
 ### camelcase (v5.3.1)
@@ -595,19 +574,7 @@ This software uses the following open source libraries. We warmly thank their au
 - **Repository**: https://github.com/sindresorhus/camelcase
 - **Ecosystem**: JavaScript/TypeScript
 
-### certifi (v2026.6.17)
-- **License**: Mozilla Public License 2.0 (MPL 2.0)
-- **Ecosystem**: Python
-
-### cffi (v2.1.0)
-- **License**: MIT-0
-- **Ecosystem**: Python
-
-### charset-normalizer (v3.4.9)
-- **License**: MIT
-- **Ecosystem**: Python
-
-### click (v8.4.2)
+### click (v8.5.1)
 - **License**: BSD-3-Clause
 - **Ecosystem**: Python
 
@@ -629,12 +596,8 @@ This software uses the following open source libraries. We warmly thank their au
 - **Repository**: https://github.com/colorjs/color-name
 - **Ecosystem**: JavaScript/TypeScript
 
-### coverage (v7.15.1)
+### coverage (v7.18.0)
 - **License**: Apache-2.0
-- **Ecosystem**: Python
-
-### cryptography (v49.0.0)
-- **License**: Apache-2.0 OR BSD-3-Clause
 - **Ecosystem**: Python
 
 ### csstype (v3.2.3)
@@ -720,14 +683,6 @@ This software uses the following open source libraries. We warmly thank their au
 - **Repository**: https://github.com/firebase/firebase-js-sdk
 - **Ecosystem**: JavaScript/TypeScript
 
-### firebase_admin (v7.5.0)
-- **License**: Apache Software License
-- **Ecosystem**: Python
-
-### flake8 (v7.3.0)
-- **License**: MIT License
-- **Ecosystem**: Python
-
 ### Flask (v3.1.3)
 - **License**: BSD-3-Clause
 - **Ecosystem**: Python
@@ -748,62 +703,10 @@ This software uses the following open source libraries. We warmly thank their au
 - **Repository**: https://github.com/stefanpenner/get-caller-file
 - **Ecosystem**: JavaScript/TypeScript
 
-### google-api-core (v2.31.0)
-- **License**: Apache Software License
-- **Ecosystem**: Python
-
-### google-auth (v2.55.2)
-- **License**: Apache Software License
-- **Ecosystem**: Python
-
-### google-cloud-core (v2.6.0)
-- **License**: Apache Software License
-- **Ecosystem**: Python
-
-### google-cloud-firestore (v2.28.0)
-- **License**: Apache Software License
-- **Ecosystem**: Python
-
-### google-cloud-storage (v3.12.0)
-- **License**: Apache Software License
-- **Ecosystem**: Python
-
-### google-crc32c (v1.8.0)
-- **License**: UNKNOWN
-- **Ecosystem**: Python
-
-### google-resumable-media (v2.10.0)
-- **License**: Apache Software License
-- **Ecosystem**: Python
-
-### googleapis-common-protos (v1.75.0)
-- **License**: Apache Software License
-- **Ecosystem**: Python
-
 ### graceful-fs (v4.2.11)
 - **License**: ISC
 - **Repository**: https://github.com/isaacs/node-graceful-fs
 - **Ecosystem**: JavaScript/TypeScript
-
-### grpcio (v1.81.1)
-- **License**: Apache-2.0
-- **Ecosystem**: Python
-
-### grpcio-status (v1.81.1)
-- **License**: Apache-2.0
-- **Ecosystem**: Python
-
-### h11 (v0.16.0)
-- **License**: MIT License
-- **Ecosystem**: Python
-
-### h2 (v4.3.0)
-- **License**: MIT License
-- **Ecosystem**: Python
-
-### hpack (v4.2.0)
-- **License**: MIT
-- **Ecosystem**: Python
 
 ### http-parser-js (v0.5.10)
 - **License**: MIT
@@ -811,29 +714,13 @@ This software uses the following open source libraries. We warmly thank their au
 - **Repository**: https://github.com/creationix/http-parser-js
 - **Ecosystem**: JavaScript/TypeScript
 
-### httpcore (v1.0.9)
-- **License**: BSD-3-Clause
-- **Ecosystem**: Python
-
-### httpx (v0.28.1)
-- **License**: BSD License
-- **Ecosystem**: Python
-
-### hyperframe (v6.1.0)
-- **License**: MIT License
-- **Ecosystem**: Python
-
 ### idb (v7.1.1)
 - **License**: ISC
 - **Author/Publisher**: Jake Archibald
 - **Repository**: https://github.com/jakearchibald/idb
 - **Ecosystem**: JavaScript/TypeScript
 
-### idna (v3.18)
-- **License**: BSD-3-Clause
-- **Ecosystem**: Python
-
-### iniconfig (v2.3.0)
+### iniconfig (v2.3.1)
 - **License**: MIT
 - **Ecosystem**: Python
 
@@ -901,16 +788,8 @@ This software uses the following open source libraries. We warmly thank their au
 - **Repository**: https://github.com/Rich-Harris/magic-string
 - **Ecosystem**: JavaScript/TypeScript
 
-### MarkupSafe (v3.0.3)
+### MarkupSafe (v3.0.4)
 - **License**: BSD-3-Clause
-- **Ecosystem**: Python
-
-### mccabe (v0.7.0)
-- **License**: MIT License
-- **Ecosystem**: Python
-
-### msgpack (v1.2.1)
-- **License**: Apache-2.0
 - **Ecosystem**: Python
 
 ### nanoid (v3.3.20)
@@ -937,7 +816,7 @@ This software uses the following open source libraries. We warmly thank their au
 - **Repository**: https://github.com/sindresorhus/p-try
 - **Ecosystem**: JavaScript/TypeScript
 
-### packaging (v26.2)
+### packaging (v26.4)
 - **License**: Apache-2.0 OR BSD-2-Clause
 - **Ecosystem**: Python
 
@@ -959,16 +838,12 @@ This software uses the following open source libraries. We warmly thank their au
 - **Repository**: https://github.com/micromatch/picomatch
 - **Ecosystem**: JavaScript/TypeScript
 
-### pillow (v12.3.0)
-- **License**: MIT-CMU
-- **Ecosystem**: Python
-
 ### player-app (v0.0.0)
 - **License**: UNLICENSED
 - **Ecosystem**: JavaScript/TypeScript
 
-### pluggy (v1.6.0)
-- **License**: MIT License
+### pluggy (v1.7.0)
+- **License**: MIT; MIT License
 - **Ecosystem**: Python
 
 ### pngjs (v5.0.0)
@@ -982,85 +857,21 @@ This software uses the following open source libraries. We warmly thank their au
 - **Repository**: https://github.com/postcss/postcss
 - **Ecosystem**: JavaScript/TypeScript
 
-### proto-plus (v1.28.0)
-- **License**: Apache Software License
-- **Ecosystem**: Python
-
-### protobuf (v7.35.1)
-- **License**: 3-Clause BSD License
-- **Ecosystem**: Python
-
 ### protobufjs (v7.6.6)
 - **License**: BSD-3-Clause
 - **Author/Publisher**: Daniel Wirtz
 - **Repository**: https://github.com/protobufjs/protobuf.js
 - **Ecosystem**: JavaScript/TypeScript
 
-### proxy_tools (v0.1.0)
-- **License**: MIT License
+### pygame-ce (v2.5.8)
+- **License**: LGPL v2.1; GNU Library or Lesser General Public License (LGPL)
 - **Ecosystem**: Python
 
-### pyasn1 (v0.6.3)
+### Pygments (v2.21.0)
 - **License**: BSD-2-Clause
 - **Ecosystem**: Python
 
-### pyasn1_modules (v0.4.2)
-- **License**: BSD License
-- **Ecosystem**: Python
-
-### pycodestyle (v2.14.0)
-- **License**: MIT
-- **Ecosystem**: Python
-
-### pycparser (v3.0)
-- **License**: BSD-3-Clause
-- **Ecosystem**: Python
-
-### pyflakes (v3.4.0)
-- **License**: MIT License
-- **Ecosystem**: Python
-
-### pygame (v2.6.1)
-- **License**: GNU Library or Lesser General Public License (LGPL)
-- **Ecosystem**: Python
-
-### Pygments (v2.20.0)
-- **License**: BSD-2-Clause
-- **Ecosystem**: Python
-
-### pyinstaller (v6.21.0)
-- **License**: GNU General Public License v2 (GPLv2)
-- **Ecosystem**: Python
-
-### pyinstaller-hooks-contrib (v2026.6)
-- **License**: Apache Software License; GNU General Public License v2 (GPLv2)
-- **Ecosystem**: Python
-
-### PyJWT (v2.13.0)
-- **License**: MIT
-- **Ecosystem**: Python
-
-### PyQt6 (v6.11.0)
-- **License**: GPL-3.0-only
-- **Ecosystem**: Python
-
-### PyQt6-Qt6 (v6.11.1)
-- **License**: LGPL v3
-- **Ecosystem**: Python
-
-### PyQt6-WebEngine (v6.11.0)
-- **License**: GPL-3.0-only
-- **Ecosystem**: Python
-
-### PyQt6-WebEngine-Qt6 (v6.11.1)
-- **License**: LGPL v3
-- **Ecosystem**: Python
-
-### PyQt6_sip (v13.11.1)
-- **License**: BSD-2-Clause
-- **Ecosystem**: Python
-
-### pytest (v9.1.1)
+### pytest (v9.2.0)
 - **License**: MIT
 - **Ecosystem**: Python
 
@@ -1068,16 +879,8 @@ This software uses the following open source libraries. We warmly thank their au
 - **License**: MIT
 - **Ecosystem**: Python
 
-### pytest-mock (v3.15.1)
-- **License**: MIT License
-- **Ecosystem**: Python
-
-### pywebview (v6.2.1)
-- **License**: BSD License
-- **Ecosystem**: Python
-
-### PyYAML (v6.0.3)
-- **License**: MIT License
+### pytest-mock (v3.17.0)
+- **License**: MIT; MIT License
 - **Ecosystem**: Python
 
 ### qrcode (v1.5.4)
@@ -1086,23 +889,11 @@ This software uses the following open source libraries. We warmly thank their au
 - **Repository**: https://github.com/soldair/node-qrcode
 - **Ecosystem**: JavaScript/TypeScript
 
-### QtPy (v2.4.3)
-- **License**: MIT License
-- **Ecosystem**: Python
-
 ### re2js (v2.9.0)
 - **License**: MIT
 - **Author/Publisher**: Oleksii Vasyliev
 - **Repository**: https://github.com/le0pard/re2js
 - **Ecosystem**: JavaScript/TypeScript
-
-### redis (v8.0.1)
-- **License**: MIT
-- **Ecosystem**: Python
-
-### requests (v2.34.2)
-- **License**: Apache Software License
-- **Ecosystem**: Python
 
 ### require-directory (v2.1.1)
 - **License**: MIT
@@ -1138,10 +929,6 @@ This software uses the following open source libraries. We warmly thank their au
 - **Author/Publisher**: Valentin 7rulnik Semirulnik
 - **Repository**: https://github.com/7rulnik/source-map-js
 - **Ecosystem**: JavaScript/TypeScript
-
-### spotipy (v2.26.0)
-- **License**: MIT
-- **Ecosystem**: Python
 
 ### string-width (v4.2.3)
 - **License**: MIT
@@ -1184,18 +971,10 @@ This software uses the following open source libraries. We warmly thank their au
 - **Repository**: https://github.com/microsoft/TypeScript
 - **Ecosystem**: JavaScript/TypeScript
 
-### typing_extensions (v4.16.0)
-- **License**: PSF-2.0
-- **Ecosystem**: Python
-
 ### undici-types (v8.3.0)
 - **License**: MIT
 - **Repository**: https://github.com/nodejs/undici
 - **Ecosystem**: JavaScript/TypeScript
-
-### urllib3 (v2.7.0)
-- **License**: MIT
-- **Ecosystem**: Python
 
 ### vite (v8.3.5)
 - **License**: MIT
@@ -1209,7 +988,7 @@ This software uses the following open source libraries. We warmly thank their au
 - **Repository**: https://github.com/vuejs/core
 - **Ecosystem**: JavaScript/TypeScript
 
-### vue-i18n (v11.4.2)
+### vue-i18n (v11.4.25)
 - **License**: MIT
 - **Author/Publisher**: kazuya kawaguchi
 - **Repository**: https://github.com/intlify/vue-i18n
@@ -1227,19 +1006,19 @@ This software uses the following open source libraries. We warmly thank their au
 - **Repository**: https://github.com/GoogleChrome/web-vitals
 - **Ecosystem**: JavaScript/TypeScript
 
-### websocket-driver (v0.7.5)
+### websocket-driver (v0.8.3)
 - **License**: Apache-2.0
 - **Author/Publisher**: James Coglan
 - **Repository**: https://github.com/faye/websocket-driver-node
 - **Ecosystem**: JavaScript/TypeScript
 
-### websocket-extensions (v0.1.4)
+### websocket-extensions (v0.3.0)
 - **License**: Apache-2.0
 - **Author/Publisher**: James Coglan
 - **Repository**: https://github.com/faye/websocket-extensions-node
 - **Ecosystem**: JavaScript/TypeScript
 
-### Werkzeug (v3.1.8)
+### Werkzeug (v3.1.9)
 - **License**: BSD-3-Clause
 - **Ecosystem**: Python
 
@@ -1283,8 +1062,4 @@ This software uses the following open source libraries. We warmly thank their au
 - **Author/Publisher**: Ben Coe
 - **Repository**: https://github.com/yargs/yargs-parser
 - **Ecosystem**: JavaScript/TypeScript
-
-### yt-dlp (v2026.7.4)
-- **License**: Unlicense
-- **Ecosystem**: Python
 

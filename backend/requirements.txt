@@ -1,8 +1,6 @@
 flask
 flask-cors
 pygame-ce
-PyYAML
-requests
 pytest
 pytest-cov
 pytest-mock

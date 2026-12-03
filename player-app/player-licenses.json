@@ -31,7 +31,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@babel/types",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@babel/types/LICENSE"
   },
-  "@firebase/ai@2.13.1": {
+  "@firebase/ai@2.16.0": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -40,7 +40,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/ai",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/ai/README.md"
   },
-  "@firebase/analytics-compat@0.2.28": {
+  "@firebase/analytics-compat@0.2.31": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -49,7 +49,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/analytics-compat",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/analytics-compat/README.md"
   },
-  "@firebase/analytics-types@0.8.4": {
+  "@firebase/analytics-types@0.8.5": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -58,7 +58,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/analytics-types",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/analytics-types/README.md"
   },
-  "@firebase/analytics@0.10.22": {
+  "@firebase/analytics@0.10.25": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -67,7 +67,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/analytics",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/analytics/README.md"
   },
-  "@firebase/app-check-compat@0.4.5": {
+  "@firebase/app-check-compat@0.4.7": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -76,7 +76,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/app-check-compat",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/app-check-compat/README.md"
   },
-  "@firebase/app-check-interop-types@0.3.4": {
+  "@firebase/app-check-interop-types@0.3.5": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -85,7 +85,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/app-check-interop-types",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/app-check-interop-types/README.md"
   },
-  "@firebase/app-check-types@0.5.4": {
+  "@firebase/app-check-types@0.5.5": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -94,7 +94,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/app-check-types",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/app-check-types/README.md"
   },
-  "@firebase/app-check@0.12.0": {
+  "@firebase/app-check@0.13.1": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -103,7 +103,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/app-check",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/app-check/README.md"
   },
-  "@firebase/app-compat@0.5.14": {
+  "@firebase/app-compat@0.5.18": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -112,7 +112,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/app-compat",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/app-compat/README.md"
   },
-  "@firebase/app-types@0.9.5": {
+  "@firebase/app-types@0.9.6": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -121,7 +121,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/app-types",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/app-types/README.md"
   },
-  "@firebase/app@0.15.0": {
+  "@firebase/app@0.16.2": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -130,7 +130,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/app",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/app/README.md"
   },
-  "@firebase/auth-compat@0.6.8": {
+  "@firebase/auth-compat@0.6.11": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -139,7 +139,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/auth-compat",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/auth-compat/README.md"
   },
-  "@firebase/auth-interop-types@0.2.5": {
+  "@firebase/auth-interop-types@0.2.6": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -148,7 +148,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/auth-interop-types",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/auth-interop-types/README.md"
   },
-  "@firebase/auth-types@0.13.1": {
+  "@firebase/auth-types@0.13.2": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -157,7 +157,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/auth-types",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/auth-types/README.md"
   },
-  "@firebase/auth@1.13.3": {
+  "@firebase/auth@1.13.6": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -166,7 +166,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/auth",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/auth/README.md"
   },
-  "@firebase/component@0.7.3": {
+  "@firebase/component@0.7.5": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -175,7 +175,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/component",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/component/README.md"
   },
-  "@firebase/data-connect@0.7.1": {
+  "@firebase/data-connect@0.7.4": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -184,7 +184,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/data-connect",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/data-connect/README.md"
   },
-  "@firebase/database-compat@2.1.4": {
+  "@firebase/database-compat@2.1.7": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -193,7 +193,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/database-compat",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/database-compat/README.md"
   },
-  "@firebase/database-types@1.0.20": {
+  "@firebase/database-types@1.0.22": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -202,7 +202,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/database-types",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/database-types/README.md"
   },
-  "@firebase/database@1.1.3": {
+  "@firebase/database@1.1.5": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -211,7 +211,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/database",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/database/README.md"
   },
-  "@firebase/firestore-compat@0.4.11": {
+  "@firebase/firestore-compat@0.4.14": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -220,7 +220,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/firestore-compat",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/firestore-compat/README.md"
   },
-  "@firebase/firestore-types@3.0.4": {
+  "@firebase/firestore-types@3.0.5": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -229,7 +229,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/firestore-types",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/firestore-types/README.md"
   },
-  "@firebase/firestore@4.16.0": {
+  "@firebase/firestore@4.17.2": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -238,7 +238,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/firestore",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/firestore/README.md"
   },
-  "@firebase/functions-compat@0.4.5": {
+  "@firebase/functions-compat@0.5.0": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -246,7 +246,7 @@
     "url": "https://firebase.google.com/",
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/functions-compat"
   },
-  "@firebase/functions-types@0.6.4": {
+  "@firebase/functions-types@0.6.5": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -255,7 +255,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/functions-types",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/functions-types/README.md"
   },
-  "@firebase/functions@0.13.5": {
+  "@firebase/functions@0.14.0": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -264,7 +264,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/functions",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/functions/README.md"
   },
-  "@firebase/installations-compat@0.2.22": {
+  "@firebase/installations-compat@0.2.24": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -273,7 +273,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/installations-compat",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/installations-compat/README.md"
   },
-  "@firebase/installations-types@0.5.4": {
+  "@firebase/installations-types@0.5.5": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -281,7 +281,7 @@
     "url": "https://firebase.google.com/",
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/installations-types"
   },
-  "@firebase/installations@0.6.22": {
+  "@firebase/installations@0.6.24": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -289,7 +289,7 @@
     "url": "https://firebase.google.com/",
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/installations"
   },
-  "@firebase/logger@0.5.1": {
+  "@firebase/logger@0.5.2": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -298,7 +298,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/logger",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/logger/README.md"
   },
-  "@firebase/messaging-compat@0.2.27": {
+  "@firebase/messaging-compat@0.2.30": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -307,7 +307,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/messaging-compat",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/messaging-compat/README.md"
   },
-  "@firebase/messaging-interop-types@0.2.5": {
+  "@firebase/messaging-interop-types@0.2.6": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -316,7 +316,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/messaging-interop-types",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/messaging-interop-types/README.md"
   },
-  "@firebase/messaging@0.13.0": {
+  "@firebase/messaging@0.13.3": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -325,7 +325,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/messaging",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/messaging/README.md"
   },
-  "@firebase/performance-compat@0.2.25": {
+  "@firebase/performance-compat@0.2.27": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -334,7 +334,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/performance-compat",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/performance-compat/README.md"
   },
-  "@firebase/performance-types@0.2.4": {
+  "@firebase/performance-types@0.2.5": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -342,7 +342,7 @@
     "url": "https://firebase.google.com/",
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/performance-types"
   },
-  "@firebase/performance@0.7.12": {
+  "@firebase/performance@0.7.14": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -351,7 +351,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/performance",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/performance/README.md"
   },
-  "@firebase/remote-config-compat@0.2.26": {
+  "@firebase/remote-config-compat@0.2.29": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -360,7 +360,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/remote-config-compat",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/remote-config-compat/README.md"
   },
-  "@firebase/remote-config-types@0.5.1": {
+  "@firebase/remote-config-types@0.5.2": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -369,7 +369,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/remote-config-types",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/remote-config-types/README.md"
   },
-  "@firebase/remote-config@0.8.5": {
+  "@firebase/remote-config@0.9.2": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -378,7 +378,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/remote-config",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/remote-config/README.md"
   },
-  "@firebase/storage-compat@0.4.3": {
+  "@firebase/storage-compat@0.4.5": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -387,7 +387,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/storage-compat",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/storage-compat/README.md"
   },
-  "@firebase/storage-types@0.8.4": {
+  "@firebase/storage-types@0.8.5": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -396,7 +396,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/storage-types",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/storage-types/README.md"
   },
-  "@firebase/storage@0.14.3": {
+  "@firebase/storage@0.14.5": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -405,7 +405,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/storage",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/storage/README.md"
   },
-  "@firebase/util@1.15.1": {
+  "@firebase/util@1.15.3": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -414,7 +414,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/util",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@firebase/util/README.md"
   },
-  "@firebase/webchannel-wrapper@1.0.6": {
+  "@firebase/webchannel-wrapper@1.0.7": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -516,7 +516,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@lucide/vue",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@lucide/vue/LICENSE"
   },
-  "@oxc-project/types@0.138.0": {
+  "@oxc-project/types@0.155.0": {
     "licenses": "MIT",
     "repository": "https://github.com/oxc-project/oxc",
     "publisher": "Boshen and oxc contributors",
@@ -595,17 +595,11 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@protobufjs/utf8",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@protobufjs/utf8/LICENSE"
   },
-  "@rolldown/binding-linux-x64-gnu@1.1.4": {
+  "@rolldown/binding-linux-x64-gnu@1.2.15": {
     "licenses": "MIT",
     "repository": "https://github.com/rolldown/rolldown",
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@rolldown/binding-linux-x64-gnu",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@rolldown/binding-linux-x64-gnu/README.md"
-  },
-  "@rolldown/binding-linux-x64-musl@1.1.4": {
-    "licenses": "MIT",
-    "repository": "https://github.com/rolldown/rolldown",
-    "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@rolldown/binding-linux-x64-musl",
-    "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/@rolldown/binding-linux-x64-musl/README.md"
   },
   "@rolldown/pluginutils@1.0.1": {
     "licenses": "MIT",
@@ -832,7 +826,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/fdir",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/fdir/LICENSE"
   },
-  "firebase@12.15.0": {
+  "firebase@12.19.0": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/firebase/firebase-js-sdk",
     "publisher": "Firebase",
@@ -890,6 +884,12 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/lightningcss-linux-x64-gnu",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/lightningcss-linux-x64-gnu/LICENSE"
   },
+  "lightningcss-linux-x64-gnu@1.33.0": {
+    "licenses": "MPL-2.0",
+    "repository": "https://github.com/parcel-bundler/lightningcss",
+    "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/vite/node_modules/lightningcss-linux-x64-gnu",
+    "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/vite/node_modules/lightningcss-linux-x64-gnu/LICENSE"
+  },
   "lightningcss-linux-x64-musl@1.32.0": {
     "licenses": "MPL-2.0",
     "repository": "https://github.com/parcel-bundler/lightningcss",
@@ -901,6 +901,12 @@
     "repository": "https://github.com/parcel-bundler/lightningcss",
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/lightningcss",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/lightningcss/LICENSE"
+  },
+  "lightningcss@1.33.0": {
+    "licenses": "MPL-2.0",
+    "repository": "https://github.com/parcel-bundler/lightningcss",
+    "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/vite/node_modules/lightningcss",
+    "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/vite/node_modules/lightningcss/LICENSE"
   },
   "lodash.camelcase@4.3.0": {
     "licenses": "MIT",
@@ -926,7 +932,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/magic-string",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/magic-string/LICENSE"
   },
-  "nanoid@3.3.17": {
+  "nanoid@3.3.20": {
     "licenses": "MIT",
     "repository": "https://github.com/ai/nanoid",
     "publisher": "Andrey Sitnik",
@@ -941,7 +947,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/picocolors",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/picocolors/LICENSE"
   },
-  "picomatch@4.0.5": {
+  "picomatch@4.0.7": {
     "licenses": "MIT",
     "repository": "https://github.com/micromatch/picomatch",
     "publisher": "Jon Schlinkert",
@@ -955,7 +961,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/README.md"
   },
-  "postcss@8.5.25": {
+  "postcss@8.5.31": {
     "licenses": "MIT",
     "repository": "https://github.com/postcss/postcss",
     "publisher": "Andrey Sitnik",
@@ -971,10 +977,10 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/protobufjs",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/protobufjs/LICENSE"
   },
-  "re2js@0.4.3": {
+  "re2js@2.9.0": {
     "licenses": "MIT",
     "repository": "https://github.com/le0pard/re2js",
-    "publisher": "Alexey Vasiliev",
+    "publisher": "Oleksii Vasyliev",
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/re2js",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/re2js/LICENSE"
   },
@@ -987,7 +993,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/require-directory",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/require-directory/LICENSE"
   },
-  "rolldown@1.1.4": {
+  "rolldown@1.2.15": {
     "licenses": "MIT",
     "repository": "https://github.com/rolldown/rolldown",
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/rolldown",
@@ -1002,7 +1008,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/safe-buffer",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/safe-buffer/LICENSE"
   },
-  "source-map-js@1.2.1": {
+  "source-map-js@1.2.2": {
     "licenses": "BSD-3-Clause",
     "repository": "https://github.com/7rulnik/source-map-js",
     "publisher": "Valentin 7rulnik Semirulnik",
@@ -1068,7 +1074,7 @@
     "path": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/undici-types",
     "licenseFile": "/home/loicpp/Documents/dev/MiniHost/player-app/node_modules/undici-types/LICENSE"
   },
-  "vite@8.1.3": {
+  "vite@8.3.5": {
     "licenses": "MIT",
     "repository": "https://github.com/vitejs/vite",
     "publisher": "Evan You",

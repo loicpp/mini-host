@@ -353,28 +353,28 @@
     "licenses": "MIT",
     "repository": "https://github.com/intlify/vue-i18n",
     "publisher": "kazuya kawaguchi",
-    "version": "11.4.2",
+    "version": "11.4.25",
     "language": "JavaScript/TypeScript"
   },
   "@intlify/devtools-types": {
     "licenses": "MIT",
     "repository": "https://github.com/intlify/vue-i18n",
     "publisher": "kazuya kawaguchi",
-    "version": "11.4.2",
+    "version": "11.4.25",
     "language": "JavaScript/TypeScript"
   },
   "@intlify/message-compiler": {
     "licenses": "MIT",
     "repository": "https://github.com/intlify/vue-i18n",
     "publisher": "kazuya kawaguchi",
-    "version": "11.4.2",
+    "version": "11.4.25",
     "language": "JavaScript/TypeScript"
   },
   "@intlify/shared": {
     "licenses": "MIT",
     "repository": "https://github.com/intlify/vue-i18n",
     "publisher": "kazuya kawaguchi",
-    "version": "11.4.2",
+    "version": "11.4.25",
     "language": "JavaScript/TypeScript"
   },
   "@jridgewell/gen-mapping": {
@@ -545,13 +545,6 @@
     "version": "26.1.1",
     "language": "JavaScript/TypeScript"
   },
-  "@types/qrcode": {
-    "licenses": "MIT",
-    "repository": "https://github.com/DefinitelyTyped/DefinitelyTyped",
-    "publisher": "",
-    "version": "1.5.6",
-    "language": "JavaScript/TypeScript"
-  },
   "@vue/compiler-core": {
     "licenses": "MIT",
     "repository": "https://github.com/vuejs/core",
@@ -622,13 +615,6 @@
     "version": "3.5.39",
     "language": "JavaScript/TypeScript"
   },
-  "altgraph": {
-    "licenses": "MIT License",
-    "repository": "",
-    "publisher": "",
-    "version": "0.17.5",
-    "language": "Python"
-  },
   "animator-ui": {
     "licenses": "UNLICENSED",
     "repository": "",
@@ -650,32 +636,11 @@
     "version": "4.3.0",
     "language": "JavaScript/TypeScript"
   },
-  "anyio": {
-    "licenses": "MIT",
-    "repository": "",
-    "publisher": "",
-    "version": "4.14.1",
-    "language": "Python"
-  },
   "blinker": {
     "licenses": "MIT License",
     "repository": "",
     "publisher": "",
     "version": "1.9.0",
-    "language": "Python"
-  },
-  "bottle": {
-    "licenses": "MIT License",
-    "repository": "",
-    "publisher": "",
-    "version": "0.13.4",
-    "language": "Python"
-  },
-  "CacheControl": {
-    "licenses": "Apache-2.0",
-    "repository": "",
-    "publisher": "",
-    "version": "0.14.4",
     "language": "Python"
   },
   "camelcase": {
@@ -685,32 +650,11 @@
     "version": "5.3.1",
     "language": "JavaScript/TypeScript"
   },
-  "certifi": {
-    "licenses": "Mozilla Public License 2.0 (MPL 2.0)",
-    "repository": "",
-    "publisher": "",
-    "version": "2026.6.17",
-    "language": "Python"
-  },
-  "cffi": {
-    "licenses": "MIT-0",
-    "repository": "",
-    "publisher": "",
-    "version": "2.1.0",
-    "language": "Python"
-  },
-  "charset-normalizer": {
-    "licenses": "MIT",
-    "repository": "",
-    "publisher": "",
-    "version": "3.4.9",
-    "language": "Python"
-  },
   "click": {
     "licenses": "BSD-3-Clause",
     "repository": "",
     "publisher": "",
-    "version": "8.4.2",
+    "version": "8.5.1",
     "language": "Python"
   },
   "cliui": {
@@ -738,14 +682,7 @@
     "licenses": "Apache-2.0",
     "repository": "",
     "publisher": "",
-    "version": "7.15.1",
-    "language": "Python"
-  },
-  "cryptography": {
-    "licenses": "Apache-2.0 OR BSD-3-Clause",
-    "repository": "",
-    "publisher": "",
-    "version": "49.0.0",
+    "version": "7.18.0",
     "language": "Python"
   },
   "csstype": {
@@ -846,20 +783,6 @@
     "version": "12.19.0",
     "language": "JavaScript/TypeScript"
   },
-  "firebase_admin": {
-    "licenses": "Apache Software License",
-    "repository": "",
-    "publisher": "",
-    "version": "7.5.0",
-    "language": "Python"
-  },
-  "flake8": {
-    "licenses": "MIT License",
-    "repository": "",
-    "publisher": "",
-    "version": "7.3.0",
-    "language": "Python"
-  },
   "Flask": {
     "licenses": "BSD-3-Clause",
     "repository": "",
@@ -888,103 +811,12 @@
     "version": "2.0.5",
     "language": "JavaScript/TypeScript"
   },
-  "google-api-core": {
-    "licenses": "Apache Software License",
-    "repository": "",
-    "publisher": "",
-    "version": "2.31.0",
-    "language": "Python"
-  },
-  "google-auth": {
-    "licenses": "Apache Software License",
-    "repository": "",
-    "publisher": "",
-    "version": "2.55.2",
-    "language": "Python"
-  },
-  "google-cloud-core": {
-    "licenses": "Apache Software License",
-    "repository": "",
-    "publisher": "",
-    "version": "2.6.0",
-    "language": "Python"
-  },
-  "google-cloud-firestore": {
-    "licenses": "Apache Software License",
-    "repository": "",
-    "publisher": "",
-    "version": "2.28.0",
-    "language": "Python"
-  },
-  "google-cloud-storage": {
-    "licenses": "Apache Software License",
-    "repository": "",
-    "publisher": "",
-    "version": "3.12.0",
-    "language": "Python"
-  },
-  "google-crc32c": {
-    "licenses": "UNKNOWN",
-    "repository": "",
-    "publisher": "",
-    "version": "1.8.0",
-    "language": "Python"
-  },
-  "google-resumable-media": {
-    "licenses": "Apache Software License",
-    "repository": "",
-    "publisher": "",
-    "version": "2.10.0",
-    "language": "Python"
-  },
-  "googleapis-common-protos": {
-    "licenses": "Apache Software License",
-    "repository": "",
-    "publisher": "",
-    "version": "1.75.0",
-    "language": "Python"
-  },
   "graceful-fs": {
     "licenses": "ISC",
     "repository": "https://github.com/isaacs/node-graceful-fs",
     "publisher": "",
     "version": "4.2.11",
     "language": "JavaScript/TypeScript"
-  },
-  "grpcio": {
-    "licenses": "Apache-2.0",
-    "repository": "",
-    "publisher": "",
-    "version": "1.81.1",
-    "language": "Python"
-  },
-  "grpcio-status": {
-    "licenses": "Apache-2.0",
-    "repository": "",
-    "publisher": "",
-    "version": "1.81.1",
-    "language": "Python"
-  },
-  "h11": {
-    "licenses": "MIT License",
-    "repository": "",
-    "publisher": "",
-    "version": "0.16.0",
-    "language": "Python"
-  },
-  "h2": {
-    "licenses": "MIT License",
-    "repository": "",
-    "publisher": "",
-    "version": "4.3.0",
-    "language": "Python"
-  },
-  "hpack": {
-    "licenses": "MIT",
-    "repository": "",
-    "publisher": "",
-    "version": "4.2.0",
-    "language": "Python"
   },
   "http-parser-js": {
     "licenses": "MIT",
@@ -993,27 +825,6 @@
     "version": "0.5.10",
     "language": "JavaScript/TypeScript"
   },
-  "httpcore": {
-    "licenses": "BSD-3-Clause",
-    "repository": "",
-    "publisher": "",
-    "version": "1.0.9",
-    "language": "Python"
-  },
-  "httpx": {
-    "licenses": "BSD License",
-    "repository": "",
-    "publisher": "",
-    "version": "0.28.1",
-    "language": "Python"
-  },
-  "hyperframe": {
-    "licenses": "MIT License",
-    "repository": "",
-    "publisher": "",
-    "version": "6.1.0",
-    "language": "Python"
-  },
   "idb": {
     "licenses": "ISC",
     "repository": "https://github.com/jakearchibald/idb",
@@ -1021,18 +832,11 @@
     "version": "7.1.1",
     "language": "JavaScript/TypeScript"
   },
-  "idna": {
-    "licenses": "BSD-3-Clause",
-    "repository": "",
-    "publisher": "",
-    "version": "3.18",
-    "language": "Python"
-  },
   "iniconfig": {
     "licenses": "MIT",
     "repository": "",
     "publisher": "",
-    "version": "2.3.0",
+    "version": "2.3.1",
     "language": "Python"
   },
   "is-fullwidth-code-point": {
@@ -1123,21 +927,7 @@
     "licenses": "BSD-3-Clause",
     "repository": "",
     "publisher": "",
-    "version": "3.0.3",
-    "language": "Python"
-  },
-  "mccabe": {
-    "licenses": "MIT License",
-    "repository": "",
-    "publisher": "",
-    "version": "0.7.0",
-    "language": "Python"
-  },
-  "msgpack": {
-    "licenses": "Apache-2.0",
-    "repository": "",
-    "publisher": "",
-    "version": "1.2.1",
+    "version": "3.0.4",
     "language": "Python"
   },
   "nanoid": {
@@ -1172,7 +962,7 @@
     "licenses": "Apache-2.0 OR BSD-2-Clause",
     "repository": "",
     "publisher": "",
-    "version": "26.2",
+    "version": "26.4",
     "language": "Python"
   },
   "path-exists": {
@@ -1196,13 +986,6 @@
     "version": "4.0.7",
     "language": "JavaScript/TypeScript"
   },
-  "pillow": {
-    "licenses": "MIT-CMU",
-    "repository": "",
-    "publisher": "",
-    "version": "12.3.0",
-    "language": "Python"
-  },
   "player-app": {
     "licenses": "UNLICENSED",
     "repository": "",
@@ -1211,10 +994,10 @@
     "language": "JavaScript/TypeScript"
   },
   "pluggy": {
-    "licenses": "MIT License",
+    "licenses": "MIT; MIT License",
     "repository": "",
     "publisher": "",
-    "version": "1.6.0",
+    "version": "1.7.0",
     "language": "Python"
   },
   "pngjs": {
@@ -1231,20 +1014,6 @@
     "version": "8.5.31",
     "language": "JavaScript/TypeScript"
   },
-  "proto-plus": {
-    "licenses": "Apache Software License",
-    "repository": "",
-    "publisher": "",
-    "version": "1.28.0",
-    "language": "Python"
-  },
-  "protobuf": {
-    "licenses": "3-Clause BSD License",
-    "repository": "",
-    "publisher": "",
-    "version": "7.35.1",
-    "language": "Python"
-  },
   "protobufjs": {
     "licenses": "BSD-3-Clause",
     "repository": "https://github.com/protobufjs/protobuf.js",
@@ -1252,123 +1021,25 @@
     "version": "7.6.6",
     "language": "JavaScript/TypeScript"
   },
-  "proxy_tools": {
-    "licenses": "MIT License",
+  "pygame-ce": {
+    "licenses": "LGPL v2.1; GNU Library or Lesser General Public License (LGPL)",
     "repository": "",
     "publisher": "",
-    "version": "0.1.0",
-    "language": "Python"
-  },
-  "pyasn1": {
-    "licenses": "BSD-2-Clause",
-    "repository": "",
-    "publisher": "",
-    "version": "0.6.3",
-    "language": "Python"
-  },
-  "pyasn1_modules": {
-    "licenses": "BSD License",
-    "repository": "",
-    "publisher": "",
-    "version": "0.4.2",
-    "language": "Python"
-  },
-  "pycodestyle": {
-    "licenses": "MIT",
-    "repository": "",
-    "publisher": "",
-    "version": "2.14.0",
-    "language": "Python"
-  },
-  "pycparser": {
-    "licenses": "BSD-3-Clause",
-    "repository": "",
-    "publisher": "",
-    "version": "3.0",
-    "language": "Python"
-  },
-  "pyflakes": {
-    "licenses": "MIT License",
-    "repository": "",
-    "publisher": "",
-    "version": "3.4.0",
-    "language": "Python"
-  },
-  "pygame": {
-    "licenses": "GNU Library or Lesser General Public License (LGPL)",
-    "repository": "",
-    "publisher": "",
-    "version": "2.6.1",
+    "version": "2.5.8",
     "language": "Python"
   },
   "Pygments": {
     "licenses": "BSD-2-Clause",
     "repository": "",
     "publisher": "",
-    "version": "2.20.0",
-    "language": "Python"
-  },
-  "pyinstaller": {
-    "licenses": "GNU General Public License v2 (GPLv2)",
-    "repository": "",
-    "publisher": "",
-    "version": "6.21.0",
-    "language": "Python"
-  },
-  "pyinstaller-hooks-contrib": {
-    "licenses": "Apache Software License; GNU General Public License v2 (GPLv2)",
-    "repository": "",
-    "publisher": "",
-    "version": "2026.6",
-    "language": "Python"
-  },
-  "PyJWT": {
-    "licenses": "MIT",
-    "repository": "",
-    "publisher": "",
-    "version": "2.13.0",
-    "language": "Python"
-  },
-  "PyQt6": {
-    "licenses": "GPL-3.0-only",
-    "repository": "",
-    "publisher": "",
-    "version": "6.11.0",
-    "language": "Python"
-  },
-  "PyQt6-Qt6": {
-    "licenses": "LGPL v3",
-    "repository": "",
-    "publisher": "",
-    "version": "6.11.1",
-    "language": "Python"
-  },
-  "PyQt6-WebEngine": {
-    "licenses": "GPL-3.0-only",
-    "repository": "",
-    "publisher": "",
-    "version": "6.11.0",
-    "language": "Python"
-  },
-  "PyQt6-WebEngine-Qt6": {
-    "licenses": "LGPL v3",
-    "repository": "",
-    "publisher": "",
-    "version": "6.11.1",
-    "language": "Python"
-  },
-  "PyQt6_sip": {
-    "licenses": "BSD-2-Clause",
-    "repository": "",
-    "publisher": "",
-    "version": "13.11.1",
+    "version": "2.21.0",
     "language": "Python"
   },
   "pytest": {
     "licenses": "MIT",
     "repository": "",
     "publisher": "",
-    "version": "9.1.1",
+    "version": "9.2.0",
     "language": "Python"
   },
   "pytest-cov": {
@@ -1379,24 +1050,10 @@
     "language": "Python"
   },
   "pytest-mock": {
-    "licenses": "MIT License",
+    "licenses": "MIT; MIT License",
     "repository": "",
     "publisher": "",
-    "version": "3.15.1",
-    "language": "Python"
-  },
-  "pywebview": {
-    "licenses": "BSD License",
-    "repository": "",
-    "publisher": "",
-    "version": "6.2.1",
-    "language": "Python"
-  },
-  "PyYAML": {
-    "licenses": "MIT License",
-    "repository": "",
-    "publisher": "",
-    "version": "6.0.3",
+    "version": "3.17.0",
     "language": "Python"
   },
   "qrcode": {
@@ -1406,33 +1063,12 @@
     "version": "1.5.4",
     "language": "JavaScript/TypeScript"
   },
-  "QtPy": {
-    "licenses": "MIT License",
-    "repository": "",
-    "publisher": "",
-    "version": "2.4.3",
-    "language": "Python"
-  },
   "re2js": {
     "licenses": "MIT",
     "repository": "https://github.com/le0pard/re2js",
     "publisher": "Oleksii Vasyliev",
     "version": "2.9.0",
     "language": "JavaScript/TypeScript"
-  },
-  "redis": {
-    "licenses": "MIT",
-    "repository": "",
-    "publisher": "",
-    "version": "8.0.1",
-    "language": "Python"
-  },
-  "requests": {
-    "licenses": "Apache Software License",
-    "repository": "",
-    "publisher": "",
-    "version": "2.34.2",
-    "language": "Python"
   },
   "require-directory": {
     "licenses": "MIT",
@@ -1475,13 +1111,6 @@
     "publisher": "Valentin 7rulnik Semirulnik",
     "version": "1.2.2",
     "language": "JavaScript/TypeScript"
-  },
-  "spotipy": {
-    "licenses": "MIT",
-    "repository": "",
-    "publisher": "",
-    "version": "2.26.0",
-    "language": "Python"
   },
   "string-width": {
     "licenses": "MIT",
@@ -1532,26 +1161,12 @@
     "version": "5.9.3",
     "language": "JavaScript/TypeScript"
   },
-  "typing_extensions": {
-    "licenses": "PSF-2.0",
-    "repository": "",
-    "publisher": "",
-    "version": "4.16.0",
-    "language": "Python"
-  },
   "undici-types": {
     "licenses": "MIT",
     "repository": "https://github.com/nodejs/undici",
     "publisher": "",
     "version": "8.3.0",
     "language": "JavaScript/TypeScript"
-  },
-  "urllib3": {
-    "licenses": "MIT",
-    "repository": "",
-    "publisher": "",
-    "version": "2.7.0",
-    "language": "Python"
   },
   "vite": {
     "licenses": "MIT",
@@ -1571,7 +1186,7 @@
     "licenses": "MIT",
     "repository": "https://github.com/intlify/vue-i18n",
     "publisher": "kazuya kawaguchi",
-    "version": "11.4.2",
+    "version": "11.4.25",
     "language": "JavaScript/TypeScript"
   },
   "vue-router": {
@@ -1592,21 +1207,21 @@
     "licenses": "Apache-2.0",
     "repository": "https://github.com/faye/websocket-driver-node",
     "publisher": "James Coglan",
-    "version": "0.7.5",
+    "version": "0.8.3",
     "language": "JavaScript/TypeScript"
   },
   "websocket-extensions": {
     "licenses": "Apache-2.0",
     "repository": "https://github.com/faye/websocket-extensions-node",
     "publisher": "James Coglan",
-    "version": "0.1.4",
+    "version": "0.3.0",
     "language": "JavaScript/TypeScript"
   },
   "Werkzeug": {
     "licenses": "BSD-3-Clause",
     "repository": "",
     "publisher": "",
-    "version": "3.1.8",
+    "version": "3.1.9",
     "language": "Python"
   },
   "which-module": {
@@ -1657,12 +1272,5 @@
     "publisher": "Ben Coe",
     "version": "18.1.3",
     "language": "JavaScript/TypeScript"
-  },
-  "yt-dlp": {
-    "licenses": "Unlicense",
-    "repository": "",
-    "publisher": "",
-    "version": "2026.7.4",
-    "language": "Python"
   }
 }
