@@ -28,6 +28,9 @@
         @reset-duplicate-warning="duplicateWarning = null; forceAdd = false"
         :testingTrackUrl="testingTrackUrl"
         :testDuration="testDuration"
+        :testCurrentTimeSec="testCurrentTimeSec"
+        :testTotalDurationSec="testTotalDurationSec"
+        :isTestPlaying="isTestPlaying"
         @update:testDuration="testDuration = $event"
         @back="closeEdition"
         @update-playlist-name="handleUpdatePlaylistName"
@@ -37,7 +40,8 @@
         @add-local-folder="addLocalFolder"
         @confirm-local="confirmLocalTrackAdded"
         @test="testTrack"
-        @stop-test="stopTest"
+        @seek-test="seekTest"
+        @toggle-pause-test="togglePauseTest"
         @remove="removeTrack"
         @update-track="handleUpdateTrack"
       />
@@ -61,7 +65,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, onUnmounted } from 'vue';
 import { ListMusic } from '@lucide/vue';
 
 import PlaylistList from './PlaylistList.vue';
@@ -97,6 +101,9 @@ const {
   deletedTrackInfo,
   testingTrackUrl,
   testDuration,
+  testCurrentTimeSec,
+  testTotalDurationSec,
+  isTestPlaying,
   addTrack,
   confirmLocalTrackAdded,
   addLocalTrackFileFirst,
@@ -104,6 +111,8 @@ const {
   removeTrack,
   undoDelete,
   testTrack,
+  togglePauseTest,
+  seekTest,
   stopTest,
   clearSelectedTrack,
   clearToast
@@ -113,6 +122,12 @@ onMounted(() => {
   loadPlaylists();
 });
 
+onUnmounted(() => {
+  if (testingTrackUrl.value) {
+    stopTest();
+  }
+});
+
 const editPlaylist = (pl: Playlist) => {
   clearToast();
   clearSelectedTrack();
@@ -120,6 +135,9 @@ const editPlaylist = (pl: Playlist) => {
 };
 
 const closeEdition = () => {
+  if (testingTrackUrl.value) {
+    stopTest();
+  }
   selectedPlaylist.value = null;
   clearSelectedTrack();
   clearToast();

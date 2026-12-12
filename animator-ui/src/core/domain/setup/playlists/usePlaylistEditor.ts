@@ -23,6 +23,10 @@ export function usePlaylistEditor(savePlaylistsCallback: () => Promise<void>) {
   const testingTrackSource = ref<string>('youtube');
   const testDuration = ref<number>(30);
   const testTimeout = ref<number | null>(null);
+  const testCurrentTimeSec = ref<number>(0);
+  const testTotalDurationSec = ref<number>(0);
+  const isTestPlaying = ref<boolean>(false);
+  let testProgressInterval: number | null = null;
 
   const newTrack = ref<Track>({ title: '', artist: '', url: '', isCertified: false });
   const duplicateWarning = ref<string | null>(null);
@@ -63,7 +67,7 @@ export function usePlaylistEditor(savePlaylistsCallback: () => Promise<void>) {
   };
 
   const clearSelectedTrack = () => {
-    newTrack.value = { title: '', artist: '', year: undefined, url: '', isCertified: false };
+    newTrack.value = { title: '', artist: '', year: undefined, startTime: undefined, url: '', isCertified: false };
     duplicateWarning.value = null;
     forceAdd.value = false;
     pendingLocalPath.value = null;
@@ -109,6 +113,15 @@ export function usePlaylistEditor(savePlaylistsCallback: () => Promise<void>) {
       if (!trackToAdd.isCertified) {
         await autoCertifyTrack(trackToAdd);
       }
+
+      if (trackToAdd.isSnippet === undefined) {
+        try {
+          const snip = await musicManager.probeSnippet(url);
+          if (snip !== null) trackToAdd.isSnippet = snip;
+        } catch {
+          // ignore probe errors
+        }
+      }
     }
     
     selectedPlaylist.value.tracks.unshift({
@@ -116,9 +129,12 @@ export function usePlaylistEditor(savePlaylistsCallback: () => Promise<void>) {
       title: trackToAdd.title.trim() || 'Titre Inconnu',
       artist: trackToAdd.artist.trim() || 'Artiste Inconnu',
       year: trackToAdd.year,
+      ...(trackToAdd.startTime ? { startTime: trackToAdd.startTime } : {}),
       url: trackToAdd.url,
       source: source as any,
-      isCertified: trackToAdd.isCertified
+      isCertified: trackToAdd.isCertified,
+      ...(trackToAdd.isSnippet ? { isSnippet: true } : {}),
+      ...(trackToAdd.itunesSuggestion ? { itunesSuggestion: { mismatches: trackToAdd.itunesSuggestion.mismatches } } : {})
     });
     
     clearSelectedTrack();
@@ -167,10 +183,11 @@ export function usePlaylistEditor(savePlaylistsCallback: () => Promise<void>) {
       title: newTrack.value.title.trim() || 'Titre Inconnu',
       artist: newTrack.value.artist.trim() || 'Artiste Inconnu',
       year: newTrack.value.year,
+      ...(newTrack.value.startTime ? { startTime: newTrack.value.startTime } : {}),
       url: pendingLocalPath.value,
       source: 'local',
       isCertified: newTrack.value.isCertified,
-      ...(newTrack.value.itunesSuggestion ? { itunesSuggestion: newTrack.value.itunesSuggestion } : {})
+      ...(newTrack.value.itunesSuggestion ? { itunesSuggestion: { mismatches: newTrack.value.itunesSuggestion.mismatches } } : {})
     });
     
     clearSelectedTrack();
@@ -276,6 +293,9 @@ export function usePlaylistEditor(savePlaylistsCallback: () => Promise<void>) {
   const removeTrack = async (index: number) => {
     if (!selectedPlaylist.value) return;
     const track = selectedPlaylist.value.tracks[index];
+    if (testingTrackUrl.value && track?.url === testingTrackUrl.value) {
+      await stopTest();
+    }
     
     selectedPlaylist.value.tracks.splice(index, 1);
     await savePlaylistsCallback();
@@ -303,14 +323,130 @@ export function usePlaylistEditor(savePlaylistsCallback: () => Promise<void>) {
     if (deleteToastTimeout) clearTimeout(deleteToastTimeout);
   };
 
-  const stopTest = async () => {
-    testingTrackUrl.value = null;
-    testingTrackId.value = null;
+  const clearTestProgressLoop = () => {
+    if (testProgressInterval !== null) {
+      window.clearInterval(testProgressInterval);
+      testProgressInterval = null;
+    }
+  };
+
+  const clearTestAutoPause = () => {
     if (testTimeout.value !== null) {
       window.clearTimeout(testTimeout.value);
       testTimeout.value = null;
     }
+  };
+
+  const scheduleTestAutoPause = (url: string, durationSec: number) => {
+    clearTestAutoPause();
+    testTimeout.value = window.setTimeout(() => {
+      if (testingTrackUrl.value === url && isTestPlaying.value) {
+        pauseTest();
+      }
+    }, durationSec * 1000);
+  };
+
+  const startTestProgressLoop = (url: string) => {
+    clearTestProgressLoop();
+    let fetchingDuration = false;
+    testProgressInterval = window.setInterval(async () => {
+      if (testingTrackUrl.value !== url || !isTestPlaying.value) {
+        clearTestProgressLoop();
+        return;
+      }
+      try {
+        const posMs = await musicManager.getCurrentTime();
+        if (testingTrackUrl.value === url) {
+          const posSec = Math.max(0, posMs / 1000);
+          testCurrentTimeSec.value = posSec;
+          if (testTotalDurationSec.value > 0 && posSec >= testTotalDurationSec.value - 0.25) {
+            await pauseTest();
+            return;
+          }
+        }
+        if (testTotalDurationSec.value <= 0 && !fetchingDuration) {
+          fetchingDuration = true;
+          const durMs = await musicManager.getDuration();
+          fetchingDuration = false;
+          if (testingTrackUrl.value === url && durMs > 0) {
+            testTotalDurationSec.value = Math.round(durMs / 1000);
+          }
+        }
+      } catch {
+        fetchingDuration = false;
+      }
+    }, 100);
+  };
+
+  const pauseTest = async () => {
+    if (!testingTrackUrl.value) return;
+    isTestPlaying.value = false;
+    clearTestAutoPause();
+    clearTestProgressLoop();
+    try {
+      const posMs = await musicManager.getCurrentTime();
+      testCurrentTimeSec.value = Math.max(0, posMs / 1000);
+    } catch {
+      // Keep last known position
+    }
+    await musicManager.pause();
+  };
+
+  const resumeTest = async () => {
+    if (!testingTrackUrl.value) return;
+    const url = testingTrackUrl.value;
+    if (testTotalDurationSec.value > 0 && testCurrentTimeSec.value >= testTotalDurationSec.value - 0.5) {
+      const matchedTrack = selectedPlaylist.value?.tracks.find(t => t.url === url);
+      const restartSec = matchedTrack?.startTime && matchedTrack.startTime > 0 ? matchedTrack.startTime : 0;
+      testCurrentTimeSec.value = restartSec;
+      await musicManager.seek(restartSec * 1000);
+    }
+    isTestPlaying.value = true;
+    await musicManager.resume();
+    if (testingTrackUrl.value === url) {
+      let dur = Math.floor(testDuration.value);
+      if (isNaN(dur) || dur < 1) dur = 1;
+      if (dur > 100) dur = 100;
+      startTestProgressLoop(url);
+      scheduleTestAutoPause(url, dur);
+    }
+  };
+
+  const togglePauseTest = async () => {
+    if (!testingTrackUrl.value) return;
+    if (isTestPlaying.value) {
+      await pauseTest();
+    } else {
+      await resumeTest();
+    }
+  };
+
+  const stopTest = async () => {
+    testingTrackUrl.value = null;
+    testingTrackId.value = null;
+    isTestPlaying.value = false;
+    clearTestProgressLoop();
+    clearTestAutoPause();
+    testCurrentTimeSec.value = 0;
+    testTotalDurationSec.value = 0;
     await musicManager.stop();
+  };
+
+  const seekTest = async (targetSec: number) => {
+    if (!testingTrackUrl.value) return;
+    const url = testingTrackUrl.value;
+    const clampedSec =
+      testTotalDurationSec.value > 0
+        ? Math.min(testTotalDurationSec.value, Math.max(0, targetSec))
+        : Math.max(0, targetSec);
+    testCurrentTimeSec.value = clampedSec;
+    await musicManager.seek(clampedSec * 1000);
+    if (testingTrackUrl.value === url && isTestPlaying.value) {
+      let dur = Math.floor(testDuration.value);
+      if (isNaN(dur) || dur < 1) dur = 1;
+      if (dur > 100) dur = 100;
+      scheduleTestAutoPause(url, dur);
+    }
   };
 
   const testTrack = async (url: string) => {
@@ -330,28 +466,39 @@ export function usePlaylistEditor(savePlaylistsCallback: () => Promise<void>) {
         if (testingTrackUrl.value) {
           await stopTest();
         }
+        const matchedTrack = selectedPlaylist.value?.tracks.find(t => t.url === url);
+        const startOffsetSec = matchedTrack?.startTime && matchedTrack.startTime > 0 ? matchedTrack.startTime : 0;
+
         testingTrackUrl.value = url;
         testingTrackId.value = id;
         testingTrackSource.value = source;
+        testCurrentTimeSec.value = startOffsetSec;
+        testTotalDurationSec.value = 0;
+        isTestPlaying.value = true;
         
         await musicManager.play({
           id: id,
+          url: url,
           title: "Test",
           artist: "Test",
+          startTime: startOffsetSec,
           duration: dur * 1000,
           source: source as any
         });
+
+        const initialDurMs = await musicManager.getDuration();
+        if (testingTrackUrl.value === url && initialDurMs > 0) {
+          testTotalDurationSec.value = Math.round(initialDurMs / 1000);
+        }
         
         if (testingTrackUrl.value !== url) {
           await musicManager.stop();
         } else {
-          testTimeout.value = window.setTimeout(() => {
-            if (testingTrackUrl.value === url) {
-              stopTest();
-            }
-          }, dur * 1000);
+          startTestProgressLoop(url);
+          scheduleTestAutoPause(url, dur);
         }
       } catch(err) {
+        isTestPlaying.value = false;
         console.error(err);
       }
     } else {
@@ -376,6 +523,9 @@ export function usePlaylistEditor(savePlaylistsCallback: () => Promise<void>) {
     deletedTrackInfo,
     testingTrackUrl,
     testDuration,
+    testCurrentTimeSec,
+    testTotalDurationSec,
+    isTestPlaying,
     addTrack,
     confirmLocalTrackAdded,
     addLocalTrackFileFirst,
@@ -383,6 +533,8 @@ export function usePlaylistEditor(savePlaylistsCallback: () => Promise<void>) {
     removeTrack,
     undoDelete,
     testTrack,
+    togglePauseTest,
+    seekTest,
     stopTest,
     clearSelectedTrack,
     clearToast,

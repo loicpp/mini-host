@@ -62,28 +62,78 @@ const findBestItunesMatch = (
   return null;
 };
 
-export function applyItunesSuggestionToTrack<T extends Track>(track: T): T {
-  const suggestion = track.itunesSuggestion;
-  if (!suggestion) return track;
+export interface ItunesValues {
+  title: string;
+  artist: string;
+  year?: number;
+}
+
+/**
+ * Applies the chosen fields of an iTunes suggestion to a track.
+ * Fields not applied remain flagged as mismatches (only the field names are kept, never the values).
+ */
+export function applyItunesSuggestionToTrack<T extends Track>(
+  track: T,
+  fields?: TrackMismatchField[],
+  values?: ItunesValues | null
+): T {
+  const stored = track.itunesSuggestion;
+  const source = values ?? (stored && stored.title !== undefined ? (stored as ItunesValues) : null);
+  if (!source) return track;
+  const all = stored?.mismatches ?? [];
+  const toApply = fields ?? all;
 
   const updated: T = { ...track, isCertified: true };
-  if (suggestion.mismatches.includes('title') && suggestion.title) {
-    updated.title = suggestion.title;
+  if (toApply.includes('title') && source.title) updated.title = source.title;
+  if (toApply.includes('artist') && source.artist) updated.artist = source.artist;
+  if (toApply.includes('year') && source.year) updated.year = source.year;
+
+  const remaining = all.filter(f => !toApply.includes(f));
+  if (remaining.length) {
+    updated.itunesSuggestion = { mismatches: remaining };
+  } else {
+    delete updated.itunesSuggestion;
   }
-  if (suggestion.mismatches.includes('artist') && suggestion.artist) {
-    updated.artist = suggestion.artist;
-  }
-  if (suggestion.mismatches.includes('year') && suggestion.year) {
-    updated.year = suggestion.year;
-  }
+  return updated;
+}
+
+/** Removes the persisted answer values, keeping only which fields are in mismatch. */
+export function stripItunesSuggestionValues<T extends Track>(track: T): T {
+  if (!track.itunesSuggestion) return track;
+  return { ...track, itunesSuggestion: { mismatches: [...track.itunesSuggestion.mismatches] } };
+}
+
+export function clearItunesMismatch<T extends Track>(track: T): T {
+  const updated: T = { ...track };
   delete updated.itunesSuggestion;
   return updated;
 }
 
-export function ignoreItunesSuggestionOnTrack<T extends Track>(track: T): T {
-  const updated: T = { ...track, isCertified: true };
-  delete updated.itunesSuggestion;
-  return updated;
+/** Looks up the current track on iTunes (used when the host opens a track's warning). */
+export async function fetchItunesValues(track: Track): Promise<ItunesValues | null> {
+  const rawTitle = cleanQueryPart(track.title);
+  const rawArtist = cleanQueryPart(track.artist).replace(/Artiste Inconnu/i, '').trim();
+  const query = `${rawTitle} ${rawArtist}`.trim();
+  if (query.length < 3) return null;
+  try {
+    let results = await itunesService.search(query);
+    let matched = results?.length ? findBestItunesMatch(results, rawTitle, rawArtist, true) : null;
+    if (!matched && rawArtist && rawTitle.length >= 4) {
+      results = await itunesService.search(rawTitle);
+      matched = results?.length ? findBestItunesMatch(results, rawTitle, rawArtist, true) : null;
+    }
+    return matched ? { title: matched.title, artist: matched.artist, year: matched.year } : null;
+  } catch {
+    return null;
+  }
+}
+
+export function computeMismatches(track: Track, values: ItunesValues): TrackMismatchField[] {
+  const result: TrackMismatchField[] = [];
+  if (track.title.trim().toLowerCase() !== values.title.trim().toLowerCase()) result.push('title');
+  if (track.artist.trim().toLowerCase() !== values.artist.trim().toLowerCase()) result.push('artist');
+  if (values.year && track.year && track.year !== values.year) result.push('year');
+  return result;
 }
 
 export function useTrackCertifier() {

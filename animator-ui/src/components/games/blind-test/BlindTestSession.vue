@@ -91,6 +91,19 @@
               ></div>
               <div v-if="soundCutoffPercent !== null" class="absolute top-0 h-full w-1 bg-red-400 z-10 rounded-full" :style="{ left: soundCutoffPercent + '%' }" title="Coupure du son"></div>
             </div>
+            <div v-if="selectedTrack" class="pt-1.5 border-t border-blue-100/80">
+              <AudioSeekBar
+                :label="$t('audio_player.music_label')"
+                :currentTimeSec="audioCurrentTime"
+                :durationSec="audioTotalDuration"
+                :startTimeSec="selectedTrack.startTime"
+                :showPlayPause="status === 'reviewing'"
+                :isPlaying="isAudioPlaying"
+                :disabled="isAudioStarting"
+                @seek="seekAudio"
+                @toggle-play="toggleAudioPlayback"
+              />
+            </div>
           </div>
 
           <PlayersGrid 
@@ -103,15 +116,30 @@
           />
         </template>
 
-        <div v-if="status === 'reviewing' && gameSettings.mode === 'buzzer'" class="bg-blue-50/50 border border-blue-100 p-4 sm:p-5 rounded-2xl flex items-center justify-between gap-4 shrink-0 shadow-sm w-full">
-          <div class="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
-            <h3 class="text-lg sm:text-xl font-bold text-blue-700 m-0 flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
-              <span class="shrink-0 flex items-center gap-1.5">🎵 {{ $t('control_panel.expected') }}</span> 
-              <span class="px-3 py-1 sm:px-4 sm:py-1.5 bg-white rounded-xl border border-blue-200 shadow-sm truncate flex-1 min-w-0 text-base sm:text-lg" :title="nextTrackInfo.answer || $t('control_panel.unknown_answer')">{{ nextTrackInfo.answer || $t('control_panel.unknown_answer') }}</span>
-            </h3>
+        <div v-if="status === 'reviewing' && gameSettings.mode === 'buzzer'" class="bg-blue-50/50 border border-blue-100 p-4 sm:p-5 rounded-2xl flex flex-col gap-3 shrink-0 shadow-sm w-full">
+          <div class="flex items-center justify-between gap-4 w-full">
+            <div class="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
+              <h3 class="text-lg sm:text-xl font-bold text-blue-700 m-0 flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
+                <span class="shrink-0 flex items-center gap-1.5">🎵 {{ $t('control_panel.expected') }}</span> 
+                <span class="px-3 py-1 sm:px-4 sm:py-1.5 bg-white rounded-xl border border-blue-200 shadow-sm truncate flex-1 min-w-0 text-base sm:text-lg" :title="nextTrackInfo.answer || $t('control_panel.unknown_answer')">{{ nextTrackInfo.answer || $t('control_panel.unknown_answer') }}</span>
+              </h3>
+            </div>
+            <div class="text-xl font-black text-blue-600 font-mono bg-white px-3 py-1 rounded-xl border border-blue-200 shadow-sm shrink-0">
+              {{ musicTimeLeft }}s
+            </div>
           </div>
-          <div class="text-xl font-black text-blue-600 font-mono bg-white px-3 py-1 rounded-xl border border-blue-200 shadow-sm shrink-0">
-            {{ musicTimeLeft }}s
+          <div v-if="selectedTrack" class="pt-1.5 border-t border-blue-100/80">
+            <AudioSeekBar
+              :label="$t('audio_player.music_label')"
+              :currentTimeSec="audioCurrentTime"
+              :durationSec="audioTotalDuration"
+              :startTimeSec="selectedTrack.startTime"
+              :showPlayPause="true"
+              :isPlaying="isAudioPlaying"
+              :disabled="isAudioStarting"
+              @seek="seekAudio"
+              @toggle-play="toggleAudioPlayback"
+            />
           </div>
         </div>
 
@@ -158,6 +186,16 @@
               <div class="absolute top-0 left-0 h-full bg-[#FFBA49] transition-all duration-100 ease-linear" :style="{ width: musicProgress + '%' }"></div>
               <div v-if="soundCutoffPercent !== null" class="absolute top-0 h-full w-1 bg-red-400 z-10 rounded-full" :style="{ left: soundCutoffPercent + '%' }" title="Coupure du son"></div>
             </div>
+            <div v-if="selectedTrack" class="pt-2 border-t border-gray-100">
+              <AudioSeekBar
+                :label="$t('audio_player.music_label')"
+                :currentTimeSec="audioCurrentTime"
+                :durationSec="audioTotalDuration"
+                :startTimeSec="selectedTrack.startTime"
+                :disabled="isAudioStarting"
+                @seek="seekAudio"
+              />
+            </div>
           </div>
         </div>
 
@@ -186,7 +224,19 @@
           </div>
         </div>
 
-        <div v-if="status === 'results'" class="flex flex-col gap-6 animate-in fade-in duration-300">
+        <div v-if="status === 'results'" class="flex flex-col gap-4 animate-in fade-in duration-300">
+          <div v-if="selectedTrack" class="bg-white px-5 py-3.5 rounded-2xl border border-[rgba(0,0,0,0.06)] shadow-sm">
+            <AudioSeekBar
+              :label="$t('audio_player.music_label')"
+              :currentTimeSec="audioCurrentTime"
+              :durationSec="audioTotalDuration"
+              :startTimeSec="selectedTrack.startTime"
+              :showPlayPause="true"
+              :isPlaying="isAudioPlaying"
+              @seek="seekAudio"
+              @toggle-play="toggleAudioPlayback"
+            />
+          </div>
           <div class="bg-white p-6 rounded-3xl border border-[rgba(0,0,0,0.06)] shadow-sm">
             <h3 class="font-bold text-primary mb-6 flex items-center gap-2">
               <Trophy class="w-5 h-5 text-yellow-500" /> {{ $t('control_panel.round_results') }}
@@ -301,6 +351,7 @@ import { useI18n } from 'vue-i18n';
 
 import Btn from '../../ui/Btn.vue';
 import Badge from '../../ui/Badge.vue';
+import AudioSeekBar from '../../ui/AudioSeekBar.vue';
 import GameSidebar from '../GameSidebar.vue';
 import LocalTracksView from '../../setup/playlist/LocalTracksView.vue';
 import PlayersGrid from '../PlayersGrid.vue';
@@ -323,7 +374,7 @@ import { isInfiniteDuration } from '../../../core/domain/models/Game';
 import { nextTick, watch } from 'vue';
 
 const { gameId, status, nextTrackInfo, gameSettings } = useGameStore();
-const { currentSource, searchQuery, localTracks, playedTracks, selectedTrack, musicProgress, musicTimeLeft, currentTrackDuration } = useMusicStore();
+const { currentSource, searchQuery, localTracks, playedTracks, selectedTrack, musicProgress, musicTimeLeft, currentTrackDuration, audioCurrentTime, audioTotalDuration, isAudioStarting, isAudioPlaying } = useMusicStore();
 const { isProjectorOpen, isProjectorLeaderboardVisible } = useUiStore();
 const { pressedBuzzer } = usePlayerStore();
 
@@ -346,7 +397,7 @@ const {
   displayedPlayers, playersRoundResults, hasBuzzed, 
   award, revealResults, autoCorrect, correctBuzzer
 } = useGamePlayers();
-const { lastPlayedTrack, selectTrack, playMusic, stopMusic, resumeMusic } = useGameMusic();
+const { lastPlayedTrack, selectTrack, playMusic, stopMusic, resumeMusic, seekAudio, toggleAudioPlayback } = useGameMusic();
 
 const gameSidebarRef = ref<any>(null);
 

@@ -94,9 +94,19 @@
               <div class="text-3xl mr-4 shrink-0" :title="track.isTemporary ? $t('local_tracks.temporary_track') : ''">
                 🎵
               </div>
-              <div class="flex flex-col min-w-0" :title="track.year ? `${track.title} - ${track.artist} - ${track.year}` : `${track.title} - ${track.artist}`">
+              <div class="flex flex-col min-w-0 flex-1" :title="track.year ? `${track.title} - ${track.artist} - ${track.year}` : `${track.title} - ${track.artist}`">
                 <h4 class="m-0 text-primary font-bold truncate">{{ track.title }}</h4>
-                <p class="m-0 text-muted-foreground text-xs truncate">{{ track.artist }}<template v-if="track.year"> - {{ track.year }}</template></p>
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <p class="m-0 text-muted-foreground text-xs truncate">{{ track.artist }}<template v-if="track.year"> - {{ track.year }}</template></p>
+                  <span
+                    v-if="track.startTime && track.startTime > 0"
+                    class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200/80 text-[10px] font-mono font-bold shrink-0"
+                    :title="$t('playlists.starts_at_tooltip', { time: formatTimecode(track.startTime) })"
+                  >
+                    <Timer class="w-2.5 h-2.5" />
+                    {{ formatTimecode(track.startTime) }}
+                  </span>
+                </div>
               </div>
             </div>
           </div>
@@ -122,11 +132,12 @@
 
 <script setup lang="ts">
 import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue';
-import { Search, ArrowUp, ArrowDown, ChevronDown, Check, X, Plus, Eye, EyeOff } from '@lucide/vue';
+import { Search, ArrowUp, ArrowDown, ChevronDown, Check, X, Plus, Eye, EyeOff, Timer } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import { Track } from '../../../services/music/MusicProvider';
 import { useMusicStore, TrackSortOption } from '../../../core/domain/general/stores/music';
 import { useGameData } from '../../../core/domain/games/useGameData';
+import { formatTimecode } from '../../../core/domain/music/timecodeUtils';
 import Fuse from 'fuse.js';
 
 const { t } = useI18n();

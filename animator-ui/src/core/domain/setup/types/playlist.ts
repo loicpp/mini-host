@@ -1,9 +1,11 @@
 export type TrackMismatchField = 'title' | 'artist' | 'year';
 
 export interface TrackItunesSuggestion {
-  title: string;
-  artist: string;
+  /** Only present in memory (freshly fetched); never persisted */
+  title?: string;
+  artist?: string;
   year?: number;
+  /** Fields that differ from iTunes. This is the only thing persisted. */
   mismatches: TrackMismatchField[];
 }
 
@@ -13,9 +15,11 @@ export interface Track {
   title: string;
   artist: string;
   year?: number;
+  startTime?: number; // in seconds
   url: string;
   isCertified?: boolean;
   isTemporary?: boolean;
+  isSnippet?: boolean; // SoundCloud Go+ preview (30s only)
   itunesSuggestion?: TrackItunesSuggestion;
 }
 

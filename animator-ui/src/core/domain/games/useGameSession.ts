@@ -20,7 +20,7 @@ export function useGameSession() {
   const { showAlert, showConfirm } = useDialog();
 
   const { gameSettings, lastGameId, lastGameVersion, gameId, gameSecret, status, gameType, nextTrackInfo, currentStartTime } = useGameStore();
-  const { currentSource, playedTracks, localTracks, selectedTrack, searchQuery, trackSort, sortDirection, hidePlayedTracks } = useMusicStore();
+  const { currentSource, playedTracks, localTracks, selectedTrack, searchQuery, trackSort, sortDirection, hidePlayedTracks, isAudioManuallyPaused } = useMusicStore();
   const { players, pressedBuzzer, responseOrder, currentGameHistory, lastAwardedPoints, lastAwardedBonuses } = usePlayerStore();
   const { isProjectorOpen, isProjectorLeaderboardVisible } = useUiStore();
 
@@ -218,6 +218,7 @@ export function useGameSession() {
     }
     gameId.value = '';
     selectedTrack.value = null;
+    isAudioManuallyPaused.value = false;
     searchQuery.value = '';
     responseOrder.value = [];
     currentGameHistory.value = createEmptyCurrentGameHistory();

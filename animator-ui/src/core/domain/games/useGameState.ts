@@ -12,7 +12,7 @@ export function useGameState() {
   const { t } = useI18n();
   const { showConfirm } = useDialog();
   const { gameId, status, nextTrackInfo, gameSettings } = useGameStore();
-  const { selectedTrack, searchQuery, playedTracks } = useMusicStore();
+  const { selectedTrack, searchQuery, playedTracks, isAudioManuallyPaused } = useMusicStore();
   const { pendingPoints, pendingBonuses, lastAwardedPoints, lastAwardedBonuses, autoCorrectResults, wasAutoCorrected, responseOrder, currentGameHistory, players } = usePlayerStore();
   const { isProjectorLeaderboardVisible } = useUiStore();
 
@@ -42,6 +42,7 @@ export function useGameState() {
     }
 
     status.value = 'waiting';
+    isAudioManuallyPaused.value = false;
     isProjectorLeaderboardVisible.value = false;
     nextTrackInfo.value.answer = '';
     searchQuery.value = '';
@@ -103,6 +104,7 @@ export function useGameState() {
 
   const restartGame = async () => {
     status.value = 'waiting';
+    isAudioManuallyPaused.value = false;
     isProjectorLeaderboardVisible.value = false;
     try { await musicManager.stop(); } catch { console.warn("Could not stop music"); }
     nextTrackInfo.value.answer = '';

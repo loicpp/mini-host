@@ -13,7 +13,7 @@ vi.mock('../../../../services/itunesService', () => ({
 import {
   useTrackCertifier,
   applyItunesSuggestionToTrack,
-  ignoreItunesSuggestionOnTrack
+  stripItunesSuggestionValues
 } from './useTrackCertifier';
 import type { Track } from '../types/playlist';
 
@@ -117,7 +117,7 @@ describe('useTrackCertifier local metadata verification', () => {
     });
   });
 
-  it('applies or ignores iTunes suggestions cleanly', () => {
+  it('applies iTunes suggestions fully or per field', () => {
     const baseTrack: Track = {
       id: '/music/song.mp3',
       title: 'Beat Itt',
@@ -140,10 +140,12 @@ describe('useTrackCertifier local metadata verification', () => {
     expect(accepted.isCertified).toBe(true);
     expect(accepted.itunesSuggestion).toBeUndefined();
 
-    const ignored = ignoreItunesSuggestionOnTrack(baseTrack);
-    expect(ignored.title).toBe('Beat Itt');
-    expect(ignored.year).toBe(2009);
-    expect(ignored.isCertified).toBe(true);
-    expect(ignored.itunesSuggestion).toBeUndefined();
+    const partial = applyItunesSuggestionToTrack(baseTrack, ['title']);
+    expect(partial.title).toBe('Beat It');
+    expect(partial.year).toBe(2009);
+    expect(partial.itunesSuggestion).toEqual({ mismatches: ['year'] });
+
+    const stripped = stripItunesSuggestionValues(baseTrack);
+    expect(stripped.itunesSuggestion).toEqual({ mismatches: ['title', 'year'] });
   });
 });

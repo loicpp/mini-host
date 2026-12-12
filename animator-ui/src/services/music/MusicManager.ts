@@ -12,7 +12,7 @@ class MusicManager {
   async setProvider(name: string): Promise<void> {
     const provider = this.providers[name];
     if (!provider) throw new Error(`Provider ${name} not found`);
-    
+
     await provider.init();
     this.currentProvider = provider;
   }
@@ -23,6 +23,13 @@ class MusicManager {
 
   getProvider(name: string): MusicProvider | undefined {
     return this.providers[name];
+  }
+
+  private resolveTargetId(track: Track): string {
+    if (track.source === 'soundcloud') {
+      return track.url || track.id;
+    }
+    return track.id || track.url || '';
   }
 
   async activate(): Promise<void> {
@@ -41,15 +48,36 @@ class MusicManager {
       await this.setProvider(track.source);
     }
     if (this.currentProvider!.preload) {
-      await this.currentProvider!.preload(track.id);
+      await this.currentProvider!.preload(this.resolveTargetId(track));
     }
   }
 
-  async play(track: Track, delayMs: number = 0): Promise<void> {
+  async play(track: Track, delayMs: number = 0, startTimeOverrideMs?: number): Promise<void> {
     if (!this.currentProvider || this.currentProvider.name !== track.source) {
       await this.setProvider(track.source);
     }
-    await this.currentProvider!.play(track.id, delayMs);
+    const startTimeMs = startTimeOverrideMs ?? ((track.startTime ?? 0) * 1000);
+    await this.currentProvider!.play(this.resolveTargetId(track), delayMs, startTimeMs);
+  }
+
+  async seek(positionMs: number): Promise<void> {
+    if (this.currentProvider && this.currentProvider.seek) {
+      await this.currentProvider.seek(positionMs);
+    }
+  }
+
+  async getCurrentTime(): Promise<number> {
+    if (this.currentProvider && this.currentProvider.getCurrentTime) {
+      return await this.currentProvider.getCurrentTime();
+    }
+    return 0;
+  }
+
+  isPlaying(): boolean {
+    if (this.currentProvider && this.currentProvider.isPlaying) {
+      return this.currentProvider.isPlaying();
+    }
+    return false;
   }
 
   async resume(): Promise<void> {
@@ -75,6 +103,16 @@ class MusicManager {
       return await this.currentProvider.getDuration();
     }
     return 0;
+  }
+
+  async probeSnippet(url: string): Promise<boolean | null> {
+    await this.setProvider('soundcloud');
+    const provider = this.providers['soundcloud'] as SoundCloudAdapter;
+    return provider.probeSnippet(url);
+  }
+
+  isSnippet(): boolean {
+    return !!this.currentProvider?.isSnippet?.();
   }
 
   onEnded(callback: () => void): void {

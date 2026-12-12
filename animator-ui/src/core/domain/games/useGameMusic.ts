@@ -14,7 +14,20 @@ import { localBackendService } from '../../../services/localBackendService';
 import { isInfiniteDuration } from '../models/Game';
 
 const { gameId, status, gameSettings, nextTrackInfo, currentStartTime } = useGameStore();
-const { selectedTrack, playedTracks, localTracks, musicProgress, musicTimeLeft, currentTrackDuration, trackEnded } = useMusicStore();
+const {
+  selectedTrack,
+  playedTracks,
+  localTracks,
+  musicProgress,
+  musicTimeLeft,
+  currentTrackDuration,
+  trackEnded,
+  audioCurrentTime,
+  audioTotalDuration,
+  isAudioStarting,
+  isAudioPlaying,
+  isAudioManuallyPaused
+} = useMusicStore();
 const { pressedBuzzer, players, responseOrder } = usePlayerStore();
 const { isProjectorLeaderboardVisible } = useUiStore();
 
@@ -22,6 +35,8 @@ const { isProjectorLeaderboardVisible } = useUiStore();
 let hasMusicStopped = false;
 let animationFrameId: number | null = null;
 let autoStopTimer: ReturnType<typeof setTimeout> | null = null;
+let audioPositionTimer: ReturnType<typeof setInterval> | null = null;
+let isFetchingAudioDuration = false;
 let pauseTime: number | null = null;
 
 let isEndedListenerSetup = false;
@@ -31,10 +46,11 @@ export function useGameMusic() {
   const { showAlert } = useDialog();
   const { setPlayerBlock, revealResults, award } = useGamePlayers();
 
-  if (!isEndedListenerSetup) {
+    if (!isEndedListenerSetup) {
     isEndedListenerSetup = true;
     musicManager.onEnded(() => {
       trackEnded.value = true;
+      isAudioPlaying.value = false;
       hasMusicStopped = true;
       if (status.value === 'playing') {
         if (isInfiniteDuration(gameSettings.value?.duration)) {
@@ -103,6 +119,7 @@ export function useGameMusic() {
   
       hasMusicStopped = false;
       trackEnded.value = false;
+      isAudioManuallyPaused.value = false;
 
       // Determine track duration if needed
       let trackDurMs = (selectedTrack.value.duration && selectedTrack.value.duration > 0) ? selectedTrack.value.duration : 0;
@@ -112,14 +129,28 @@ export function useGameMusic() {
           selectedTrack.value.duration = Math.round(trackDurMs);
         }
       }
-      const trackDurSec = trackDurMs > 0 ? Math.round(trackDurMs / 1000) : 120;
+      const realTrackDurSec = trackDurMs > 0 ? Math.round(trackDurMs / 1000) : 0;
+      const trackDurSec = realTrackDurSec > 0 ? realTrackDurSec : 120;
+
+      const rawStartOffsetSec =
+        selectedTrack.value.startTime && selectedTrack.value.startTime > 0
+          ? Math.floor(selectedTrack.value.startTime)
+          : 0;
+      const safeStartOffsetSec =
+        realTrackDurSec > 0 && rawStartOffsetSec >= realTrackDurSec ? 0 : rawStartOffsetSec;
+
+      audioTotalDuration.value = realTrackDurSec;
+      audioCurrentTime.value = safeStartOffsetSec;
+      isAudioStarting.value = true;
+
+      const remainingTrackSec = Math.max(1, trackDurSec - safeStartOffsetSec);
 
       const effectiveDuration = isInfiniteDuration(gameSettings.value?.duration) 
-        ? trackDurSec 
+        ? remainingTrackSec 
         : (gameSettings.value?.duration || 15);
 
       const effectiveMusicDuration = isInfiniteDuration(gameSettings.value?.musicDuration)
-        ? trackDurSec
+        ? remainingTrackSec
         : Math.min(gameSettings.value?.musicDuration || effectiveDuration, effectiveDuration);
 
       currentTrackDuration.value = effectiveDuration;
@@ -142,7 +173,7 @@ export function useGameMusic() {
       
       try {
         if (status.value === 'playing') {
-          await musicManager.play(selectedTrack.value!, Math.max(0, timeToWait));
+          await musicManager.play(selectedTrack.value!, Math.max(0, timeToWait), safeStartOffsetSec * 1000);
         }
       } catch (err: any) {
         await showAlert({ title: t('dialogs.playback_error.title'), message: t('dialogs.playback_error.message', { err: err.message }) });
@@ -230,6 +261,7 @@ export function useGameMusic() {
     }
     
     if (!hasMusicStopped) {
+      isAudioManuallyPaused.value = false;
       await musicManager.resume();
     }
   };
@@ -263,10 +295,122 @@ export function useGameMusic() {
     loop();
   };
 
+  const stopAudioPositionLoop = (resetValues: boolean = false) => {
+    if (audioPositionTimer) {
+      clearInterval(audioPositionTimer);
+      audioPositionTimer = null;
+    }
+    isFetchingAudioDuration = false;
+    if (resetValues) {
+      audioCurrentTime.value = 0;
+      audioTotalDuration.value = 0;
+      isAudioStarting.value = false;
+      isAudioPlaying.value = false;
+      isAudioManuallyPaused.value = false;
+    }
+  };
+
+  const startAudioPositionLoop = () => {
+    stopAudioPositionLoop(false);
+    audioPositionTimer = setInterval(async () => {
+      if (status.value !== 'playing' && status.value !== 'reviewing' && status.value !== 'results') {
+        stopAudioPositionLoop(true);
+        return;
+      }
+
+      const now = getServerTime();
+      isAudioStarting.value =
+        status.value === 'playing' && !!currentStartTime.value && now < currentStartTime.value;
+      isAudioPlaying.value =
+        !isAudioStarting.value && !isAudioManuallyPaused.value && musicManager.isPlaying();
+
+      try {
+        const posMs = await musicManager.getCurrentTime();
+        audioCurrentTime.value = Math.max(0, posMs / 1000);
+
+        if (audioTotalDuration.value <= 0 && !isFetchingAudioDuration && selectedTrack.value) {
+          isFetchingAudioDuration = true;
+          const durMs = await musicManager.getDuration();
+          isFetchingAudioDuration = false;
+          if (durMs > 0) {
+            const durSec = Math.round(durMs / 1000);
+            audioTotalDuration.value = durSec;
+            if (selectedTrack.value && !selectedTrack.value.duration) {
+              selectedTrack.value.duration = Math.round(durMs);
+            }
+          }
+        }
+      } catch {
+        isFetchingAudioDuration = false;
+      }
+    }, 100);
+  };
+
+  const toggleAudioPlayback = async () => {
+    if (!selectedTrack.value || isAudioStarting.value) return;
+
+    const currentlyPlaying = musicManager.isPlaying() || isAudioPlaying.value;
+    if (currentlyPlaying) {
+      isAudioManuallyPaused.value = true;
+      await musicManager.pause();
+      isAudioPlaying.value = false;
+    } else {
+      isAudioManuallyPaused.value = false;
+      const atEnd =
+        trackEnded.value ||
+        (audioTotalDuration.value > 0 && audioCurrentTime.value >= audioTotalDuration.value - 0.5);
+      if (atEnd) {
+        const restartSec =
+          selectedTrack.value.startTime &&
+          selectedTrack.value.startTime > 0 &&
+          (audioTotalDuration.value <= 0 || selectedTrack.value.startTime < audioTotalDuration.value)
+            ? selectedTrack.value.startTime
+            : 0;
+        audioCurrentTime.value = restartSec;
+        await musicManager.seek(restartSec * 1000);
+      }
+      trackEnded.value = false;
+      hasMusicStopped = false;
+      await musicManager.resume().catch(() => {});
+      isAudioPlaying.value = true;
+    }
+  };
+
+  const seekAudio = async (targetSec: number) => {
+    if (!selectedTrack.value) return;
+    if (isAudioStarting.value) return;
+
+    const maxSec = audioTotalDuration.value > 0 ? audioTotalDuration.value : Number.MAX_SAFE_INTEGER;
+    const clampedSec = Math.max(0, Math.min(maxSec, targetSec));
+    const wasEnded = trackEnded.value;
+
+    audioCurrentTime.value = clampedSec;
+    trackEnded.value = false;
+
+    await musicManager.seek(clampedSec * 1000);
+
+    if (wasEnded && !isAudioManuallyPaused.value) {
+      if (status.value === 'results' || (status.value === 'reviewing' && gameSettings.value?.mode === 'text')) {
+        hasMusicStopped = false;
+        await musicManager.resume().catch(() => {});
+      } else if (status.value === 'playing') {
+        const now = getServerTime();
+        const effectiveMusicSec = isInfiniteDuration(gameSettings.value?.musicDuration)
+          ? (currentTrackDuration.value || 120)
+          : (gameSettings.value?.musicDuration || 15);
+        if (!currentStartTime.value || now < currentStartTime.value + effectiveMusicSec * 1000) {
+          hasMusicStopped = false;
+          await musicManager.resume().catch(() => {});
+        }
+      }
+    }
+  };
+
   watch(() => status.value, (newStatus) => {
     isProjectorLeaderboardVisible.value = false;
     if (newStatus === 'playing') {
       startProgressLoop();
+      startAudioPositionLoop();
       if (autoStopTimer) clearTimeout(autoStopTimer);
       const checkTimer = () => {
         if (status.value !== 'playing') return;
@@ -290,19 +434,30 @@ export function useGameMusic() {
       };
       checkTimer();
     } else if (newStatus === 'reviewing') {
-      if (autoStopTimer) clearTimeout(autoStopTimer);
-      if (animationFrameId && typeof cancelAnimationFrame !== 'undefined') cancelAnimationFrame(animationFrameId);
-      if (gameSettings.value?.mode === 'text' && hasMusicStopped && !trackEnded.value && selectedTrack.value) {
+      isAudioStarting.value = false;
+      if (!isAudioManuallyPaused.value && gameSettings.value?.mode === 'text' && hasMusicStopped && !trackEnded.value && selectedTrack.value) {
         hasMusicStopped = false;
+        isAudioPlaying.value = true;
         musicManager.resume().catch((e: any) => console.warn("Could not resume music on reviewing", e));
+      } else {
+        isAudioPlaying.value = !isAudioManuallyPaused.value && musicManager.isPlaying();
       }
-    } else if (newStatus === 'results') {
+      startAudioPositionLoop();
       if (autoStopTimer) clearTimeout(autoStopTimer);
       if (animationFrameId && typeof cancelAnimationFrame !== 'undefined') cancelAnimationFrame(animationFrameId);
-      if (!trackEnded.value && selectedTrack.value) {
+    } else if (newStatus === 'results') {
+      isAudioStarting.value = false;
+      if (!isAudioManuallyPaused.value && !trackEnded.value && selectedTrack.value) {
+        isAudioPlaying.value = true;
         musicManager.resume().catch((e: any) => console.warn("Could not resume music on results", e));
+      } else {
+        isAudioPlaying.value = !isAudioManuallyPaused.value && musicManager.isPlaying();
       }
+      startAudioPositionLoop();
+      if (autoStopTimer) clearTimeout(autoStopTimer);
+      if (animationFrameId && typeof cancelAnimationFrame !== 'undefined') cancelAnimationFrame(animationFrameId);
     } else {
+      stopAudioPositionLoop(true);
       if (autoStopTimer) clearTimeout(autoStopTimer);
       if (animationFrameId && typeof cancelAnimationFrame !== 'undefined') cancelAnimationFrame(animationFrameId);
     }
@@ -351,6 +506,8 @@ export function useGameMusic() {
     playMusic,
     stopMusic,
     pauseMusic,
-    resumeMusic
+    resumeMusic,
+    seekAudio,
+    toggleAudioPlayback
   };
 }

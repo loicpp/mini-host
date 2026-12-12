@@ -57,14 +57,20 @@
           <div v-if="!isEditingTrack" class="flex flex-col flex-1 min-w-0 mr-4">
               <strong class="flex items-center gap-2" :class="playlistType === 'local' ? 'text-amber-900' : 'text-blue-900'">
                   <span class="truncate">{{ newTrack.title }}</span>
+                  <span
+                    v-if="newTrack.isSnippet"
+                    data-testid="new-track-snippet-badge"
+                    class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-orange-100 text-orange-700 border border-orange-200 text-[10px] font-bold shrink-0"
+                    :title="$t('playlists.snippet_tooltip')"
+                  >30s</span>
                   <ItunesMismatchPopover
                     v-if="newTrack.itunesSuggestion && newTrack.itunesSuggestion.mismatches?.length"
                     buttonId="track-certification"
                     :track="newTrack"
                     :isOpen="isMismatchMenuOpen"
                     @toggle="isMismatchMenuOpen = !isMismatchMenuOpen"
-                    @accept="acceptNewTrackMismatch"
-                    @ignore="ignoreNewTrackMismatch"
+                    @apply="applyNewTrackMismatch"
+                    @resolve="resolveNewTrackMismatch"
                   />
                   <span id="track-certification" v-else-if="newTrack.isCertified" :title="$t('playlists.certified')" class="flex shrink-0">
                     <BadgeCheck class="w-4 h-4 text-blue-500 fill-blue-50" />
@@ -73,7 +79,17 @@
                     <XCircle class="w-4 h-4 text-red-500 fill-red-50" />
                   </span>
               </strong>
-              <span v-if="newTrack.artist || newTrack.year" class="text-sm truncate" :class="playlistType === 'local' ? 'text-amber-700' : 'text-blue-700'">{{ newTrack.artist }}<template v-if="newTrack.year">{{ newTrack.artist ? ' - ' : '' }}{{ newTrack.year }}</template></span>
+              <div v-if="newTrack.artist || newTrack.year || (newTrack.startTime && newTrack.startTime > 0)" class="flex items-center gap-2 min-w-0">
+                <span v-if="newTrack.artist || newTrack.year" class="text-sm truncate" :class="playlistType === 'local' ? 'text-amber-700' : 'text-blue-700'">{{ newTrack.artist }}<template v-if="newTrack.year">{{ newTrack.artist ? ' - ' : '' }}{{ newTrack.year }}</template></span>
+                <span
+                  v-if="newTrack.startTime && newTrack.startTime > 0"
+                  class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200/80 text-[11px] font-mono font-bold shrink-0"
+                  :title="$t('playlists.starts_at_tooltip', { time: formatTimecode(newTrack.startTime) })"
+                >
+                  <Timer class="w-3 h-3" />
+                  {{ formatTimecode(newTrack.startTime) }}
+                </span>
+              </div>
           </div>
           
           <div v-else class="flex-1 min-w-0 mr-2 flex items-center gap-2 relative z-50">
@@ -120,6 +136,20 @@
                 :placeholder="$t('playlists.year_placeholder')"
                 class="w-20 bg-white border border-slate-200 text-sm shadow-sm px-2 py-1.5 rounded-lg font-bold text-primary text-center outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400 shrink-0"
               />
+              <div
+                class="relative flex items-center shrink-0"
+                :title="$t('playlists.start_time_tooltip')"
+              >
+                <Timer class="w-3.5 h-3.5 text-slate-400 absolute left-2 pointer-events-none" />
+                <input
+                  type="text"
+                  v-model="editingStartTime"
+                  @keydown.enter="saveEdit"
+                  @keydown.esc="cancelEdit"
+                  :placeholder="$t('playlists.start_time_placeholder')"
+                  class="w-20 bg-white border border-slate-200 text-sm shadow-sm pl-6 pr-2 py-1.5 rounded-lg font-mono font-bold text-primary text-center outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400"
+                />
+              </div>
           </div>
           
           <div class="flex items-center gap-2 shrink-0">
@@ -160,13 +190,16 @@
 
 <script setup lang="ts">
 import { ref, nextTick, watch, onMounted, onUnmounted } from 'vue';
-import { PlusCircle, FolderOpen, FileAudio, FolderPlus, BadgeCheck, XCircle, X, Edit3, Plus } from '@lucide/vue';
+import { PlusCircle, FolderOpen, FileAudio, FolderPlus, BadgeCheck, XCircle, X, Edit3, Plus, Timer } from '@lucide/vue';
 import Btn from '../../ui/Btn.vue';
 import TextInput from '../../ui/TextInput.vue';
 import ItunesMismatchPopover from './ItunesMismatchPopover.vue';
-import { Track } from '../../../core/domain/setup/types/playlist';
+import { Track, TrackMismatchField } from '../../../core/domain/setup/types/playlist';
+import type { ItunesValues } from '../../../core/domain/setup/playlists/useTrackCertifier';
 import { useTrackSearch } from '../../../core/domain/setup/playlists/useTrackSearch';
-import { useTrackCertifier, applyItunesSuggestionToTrack, ignoreItunesSuggestionOnTrack } from '../../../core/domain/setup/playlists/useTrackCertifier';
+import { useTrackCertifier, applyItunesSuggestionToTrack, clearItunesMismatch } from '../../../core/domain/setup/playlists/useTrackCertifier';
+import { musicManager } from '../../../services/music/MusicManager';
+import { formatTimecode, parseTimecodeInput } from '../../../core/domain/music/timecodeUtils';
 
 const props = defineProps<{
   playlistType?: 'soundcloud' | 'local';
@@ -192,6 +225,7 @@ const { autoCertifyTrack } = useTrackCertifier();
 
 const isEditingTrack = ref(false);
 const editingYear = ref<string>('');
+const editingStartTime = ref<string>('');
 const initialEditQuery = ref<string>('');
 const isMismatchMenuOpen = ref(false);
 const editInput = ref<any>(null);
@@ -207,13 +241,13 @@ onUnmounted(() => {
   document.removeEventListener('click', closeMismatchMenu);
 });
 
-const acceptNewTrackMismatch = () => {
-  emit('update:newTrack', applyItunesSuggestionToTrack(props.newTrack));
+const applyNewTrackMismatch = (fields: TrackMismatchField[], values: ItunesValues) => {
+  emit('update:newTrack', applyItunesSuggestionToTrack(props.newTrack, fields, values));
   isMismatchMenuOpen.value = false;
 };
 
-const ignoreNewTrackMismatch = () => {
-  emit('update:newTrack', ignoreItunesSuggestionOnTrack(props.newTrack));
+const resolveNewTrackMismatch = () => {
+  emit('update:newTrack', clearItunesMismatch(props.newTrack));
   isMismatchMenuOpen.value = false;
 };
 
@@ -281,6 +315,27 @@ const handleEnter = () => {
   }
 };
 
+// Detect SoundCloud Go+ 30s previews before the track is added
+let probeSeq = 0;
+watch(() => props.newTrack.url, async (newUrl) => {
+  const seq = ++probeSeq;
+  if (props.playlistType === 'local') return;
+  if (props.newTrack.isSnippet !== undefined) {
+    emit('update:newTrack', { ...props.newTrack, isSnippet: undefined });
+  }
+  const url = (newUrl || '').trim();
+  if (!url.includes('soundcloud.com/')) return;
+  try {
+    const result = await musicManager.probeSnippet(url);
+    if (seq !== probeSeq || result === null) return;
+    if (props.newTrack.url.trim() === url) {
+      emit('update:newTrack', { ...props.newTrack, isSnippet: result });
+    }
+  } catch {
+    // ignore probe errors
+  }
+});
+
 watch(() => props.newTrack.url, (newUrl, oldUrl) => {
   if (oldUrl && !newUrl) {
     nextTick(() => {
@@ -347,13 +402,16 @@ const startEdit = async () => {
   initialEditQuery.value = initialQuery;
   searchQuery.value = initialQuery;
   editingYear.value = props.newTrack.year ? String(props.newTrack.year) : '';
+  editingStartTime.value = props.newTrack.startTime && props.newTrack.startTime > 0 ? formatTimecode(props.newTrack.startTime) : '';
   handleSearch('local'); // use iTunes for editing metadata
   await nextTick();
   editInput.value?.focus();
 };
 
 const selectSuggestionForEdit = (item: {title: string, artist: string, year?: number}) => {
-  const updated: Track = { ...props.newTrack, title: item.title, artist: item.artist, year: item.year, isCertified: true };
+  const validStart = parseTimecodeInput(editingStartTime.value);
+  const updated: Track = { ...props.newTrack, title: item.title, artist: item.artist, year: item.year, startTime: validStart, isCertified: true };
+  if (!validStart) delete updated.startTime;
   delete updated.itunesSuggestion;
   emit('update:newTrack', updated);
   isEditingTrack.value = false;
@@ -362,6 +420,7 @@ const selectSuggestionForEdit = (item: {title: string, artist: string, year?: nu
 
 const saveEdit = () => {
   const validYear = parseYearInput(editingYear.value);
+  const validStart = parseTimecodeInput(editingStartTime.value);
   const queryTrimmed = searchQuery.value.trim();
   if (queryTrimmed && queryTrimmed !== initialEditQuery.value.trim()) {
     let title = queryTrimmed;
@@ -371,11 +430,13 @@ const saveEdit = () => {
       title = parts[0].trim();
       artist = parts.slice(1).join('-').trim();
     }
-    const updated: Track = { ...props.newTrack, title, artist, year: validYear, isCertified: false };
+    const updated: Track = { ...props.newTrack, title, artist, year: validYear, startTime: validStart, isCertified: false };
+    if (!validStart) delete updated.startTime;
     delete updated.itunesSuggestion;
     emit('update:newTrack', updated);
   } else {
-    const updated: Track = { ...props.newTrack, year: validYear };
+    const updated: Track = { ...props.newTrack, year: validYear, startTime: validStart };
+    if (!validStart) delete updated.startTime;
     delete updated.itunesSuggestion;
     emit('update:newTrack', updated);
   }

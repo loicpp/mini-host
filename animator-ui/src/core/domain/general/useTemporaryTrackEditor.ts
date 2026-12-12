@@ -63,7 +63,7 @@ export function useTemporaryTrackEditor(onTrackAdded: (track: MusicTrack) => voi
   };
 
   const clearTempTrack = () => {
-    tempNewTrack.value = { title: '', artist: '', year: undefined, url: '', isCertified: false };
+    tempNewTrack.value = { title: '', artist: '', year: undefined, startTime: undefined, url: '', isCertified: false };
     tempDuplicateWarning.value = null;
     forceAdd.value = false;
     pendingLocalPath.value = null;
@@ -115,6 +115,7 @@ export function useTemporaryTrackEditor(onTrackAdded: (track: MusicTrack) => voi
       title: trackToAdd.title.trim() || 'Titre Inconnu',
       artist: trackToAdd.artist.trim() || 'Artiste Inconnu',
       year: trackToAdd.year,
+      ...(trackToAdd.startTime ? { startTime: trackToAdd.startTime } : {}),
       url: trackToAdd.url,
       duration: 0,
       source: source as any,
@@ -164,6 +165,7 @@ export function useTemporaryTrackEditor(onTrackAdded: (track: MusicTrack) => voi
       title: tempNewTrack.value.title.trim() || 'Titre Inconnu',
       artist: tempNewTrack.value.artist.trim() || 'Artiste Inconnu',
       year: tempNewTrack.value.year,
+      ...(tempNewTrack.value.startTime ? { startTime: tempNewTrack.value.startTime } : {}),
       url: pendingLocalPath.value,
       duration: 0,
       source: 'local',

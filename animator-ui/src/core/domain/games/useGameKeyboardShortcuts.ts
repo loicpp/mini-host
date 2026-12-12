@@ -34,7 +34,8 @@ export function useGameKeyboardShortcuts(
 
   const handleKeydown = (e: KeyboardEvent) => {
     const target = e.target as HTMLElement;
-    const isInput = target.tagName === 'INPUT' || target.tagName === 'TEXTAREA';
+    const isRangeInput = target.tagName === 'INPUT' && (target as HTMLInputElement).type === 'range';
+    const isInput = !isRangeInput && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA');
 
     if (e.key === 'Escape') {
       if (modals.isSettingsDrawerOpen.value) {

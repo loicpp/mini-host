@@ -5,6 +5,20 @@
         {{ $t('playlists.back') }}
       </BackButton>
       <div class="flex items-center gap-3">
+        <button
+          type="button"
+          data-testid="playlist-problems-btn"
+          :disabled="!problems.length"
+          :title="problems.length ? $t('playlists.problems_tooltip') : $t('playlists.problems_none_tooltip')"
+          :aria-label="problems.length ? $t('playlists.problems_tooltip') : $t('playlists.problems_none_tooltip')"
+          :class="[
+            'flex items-center justify-center rounded-full p-1 transition-colors',
+            problems.length ? 'text-amber-500 hover:bg-amber-50 hover:text-amber-600 cursor-pointer' : 'text-slate-300 cursor-not-allowed'
+          ]"
+          @click="problems.length && (showProblems = true)"
+        >
+          <AlertTriangle :class="['w-6 h-6', problems.length ? 'fill-amber-50' : '']" />
+        </button>
         <div v-if="isEditingName" class="flex items-center gap-2">
           <span class="text-[#FFBA49] font-bold text-xl">{{ $t('playlists.editing') }}</span>
           <TextInput 
@@ -30,6 +44,13 @@
       </div>
     </div>
 
+    <PlaylistProblemsModal
+      v-if="showProblems && problems.length"
+      :problems="problems"
+      :tracks="playlist.tracks"
+      @close="showProblems = false"
+    />
+
     <TrackAdder 
       :playlistType="playlist.type"
       :newTrack="newTrack"
@@ -48,9 +69,13 @@
       :tracks="playlist.tracks"
       :testingTrackUrl="testingTrackUrl"
       :testDuration="testDuration"
+      :testCurrentTimeSec="testCurrentTimeSec"
+      :testTotalDurationSec="testTotalDurationSec"
+      :isTestPlaying="isTestPlaying"
       @update:testDuration="$emit('update:testDuration', $event)"
       @test="$emit('test', $event)"
-      @stop-test="$emit('stop-test')"
+      @seek-test="$emit('seek-test', $event)"
+      @toggle-pause-test="$emit('toggle-pause-test')"
       @remove="$emit('remove', $event)"
       @update-track="(index, track) => $emit('update-track', index, track)"
     />
@@ -58,14 +83,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref, nextTick } from 'vue';
-import { Edit3 } from '@lucide/vue';
+import { ref, nextTick, computed } from 'vue';
+import { Edit3, AlertTriangle } from '@lucide/vue';
 import Btn from '../../ui/Btn.vue';
 import BackButton from '../../ui/BackButton.vue';
 import Badge from '../../ui/Badge.vue';
 import TextInput from '../../ui/TextInput.vue';
 import TrackAdder from './TrackAdder.vue';
 import TrackList from './TrackList.vue';
+import PlaylistProblemsModal from './PlaylistProblemsModal.vue';
+import { detectPlaylistProblems } from '../../../core/domain/setup/playlists/playlistProblems';
 import { Playlist, Track } from '../../../core/domain/setup/types/playlist';
 
 const props = defineProps<{
@@ -74,6 +101,9 @@ const props = defineProps<{
   duplicateWarning: string | null;
   testingTrackUrl: string | null;
   testDuration: number;
+  testCurrentTimeSec?: number;
+  testTotalDurationSec?: number;
+  isTestPlaying?: boolean;
 }>();
 
 
@@ -90,10 +120,16 @@ const emit = defineEmits<{
   (e: 'confirm-local'): void;
   (e: 'update:testDuration', val: number): void;
   (e: 'test', url: string): void;
-  (e: 'stop-test'): void;
+  (e: 'seek-test', seconds: number): void;
+  (e: 'toggle-pause-test'): void;
   (e: 'remove', index: number): void;
   (e: 'update-track', index: number, track: Track): void;
 }>();
+
+const showProblems = ref(false);
+const problems = computed(() => detectPlaylistProblems(props.playlist.tracks));
+
+
 
 const isEditingName = ref(false);
 const editingName = ref('');

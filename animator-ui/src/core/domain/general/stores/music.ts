@@ -16,6 +16,11 @@ const musicProgress = ref(0);
 const musicTimeLeft = ref(0);
 const currentTrackDuration = ref<number | null>(null);
 const trackEnded = ref(false);
+const audioCurrentTime = ref(0);
+const audioTotalDuration = ref(0);
+const isAudioStarting = ref(false);
+const isAudioPlaying = ref(false);
+const isAudioManuallyPaused = ref(false);
 
 export function useMusicStore() {
   return {
@@ -31,5 +36,10 @@ export function useMusicStore() {
     musicTimeLeft,
     currentTrackDuration,
     trackEnded,
+    audioCurrentTime,
+    audioTotalDuration,
+    isAudioStarting,
+    isAudioPlaying,
+    isAudioManuallyPaused,
   };
 }

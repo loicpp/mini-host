@@ -17,7 +17,7 @@ import Fuse from 'fuse.js';
 
 const { gameId, gameSettings, nextTrackInfo, status, currentStartTime } = useGameStore();
 const { players, pressedBuzzer, pendingPoints, lastAwardedPoints, pendingBonuses, lastAwardedBonuses, autoCorrectResults, wasAutoCorrected, responseOrder, currentGameHistory } = usePlayerStore();
-const { currentTrackDuration, selectedTrack, trackEnded } = useMusicStore();
+const { currentTrackDuration, selectedTrack, trackEnded, isAudioManuallyPaused } = useMusicStore();
 
 export function hasPlayerAnswered(guess: any): boolean {
   return !!guess && (
@@ -398,7 +398,7 @@ export function useGamePlayers() {
     }
 
     status.value = 'results';
-    if (!trackEnded.value && selectedTrack.value) {
+    if (!isAudioManuallyPaused.value && !trackEnded.value && selectedTrack.value) {
       musicManager.resume().catch((e: any) => console.warn("Could not resume music on results", e));
     }
     await applyPendingPoints();
