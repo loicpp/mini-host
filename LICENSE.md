@@ -864,7 +864,7 @@ This software uses the following open source libraries. We warmly thank their au
 - **Ecosystem**: JavaScript/TypeScript
 
 ### pygame-ce (v2.5.8)
-- **License**: LGPL v2.1; GNU Library or Lesser General Public License (LGPL)
+- **License**: GNU Library or Lesser General Public License (LGPL); LGPL v2.1
 - **Ecosystem**: Python
 
 ### Pygments (v2.21.0)

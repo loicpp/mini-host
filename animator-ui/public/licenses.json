@@ -1022,7 +1022,7 @@
     "language": "JavaScript/TypeScript"
   },
   "pygame-ce": {
-    "licenses": "LGPL v2.1; GNU Library or Lesser General Public License (LGPL)",
+    "licenses": "GNU Library or Lesser General Public License (LGPL); LGPL v2.1",
     "repository": "",
     "publisher": "",
     "version": "2.5.8",
