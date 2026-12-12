@@ -325,7 +325,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, watch, computed } from 'vue';
-import { Folder, Cloud, Bell, Type, Clock, Zap, Smile, Leaf, Music, Hourglass, ChevronDown, Play, Info, Star, Bookmark, Heart, Coffee, Flame, Shield, X, Save, Ghost, Gamepad2, Trophy, Target, Rocket } from '@lucide/vue';
+import { ListMusic, Bell, Type, Clock, Zap, Smile, Leaf, Music, Hourglass, ChevronDown, Play, Info, Star, Bookmark, Heart, Coffee, Flame, Shield, X, Save, Ghost, Gamepad2, Trophy, Target, Rocket } from '@lucide/vue';
 import { useI18n } from 'vue-i18n';
 import Btn from '../../ui/Btn.vue';
 import CustomSelect from '../../ui/CustomSelect.vue';
@@ -379,7 +379,7 @@ const playlistOptions = computed(() => {
     value: pl.id,
     label: pl.name,
     description: `${pl.tracks.length} ${t('create_game.tracks')}`,
-    icon: pl.type === 'local' ? Folder : Cloud
+    icon: ListMusic
   }));
 });
 
@@ -657,7 +657,6 @@ const startGame = () => {
   const combinedPlaylist = selectedPls.length > 0 ? {
     id: selectedPls.map(p => p.id).join('+'),
     name: selectedPls.map(p => p.name).join(', '),
-    type: selectedPls[0]?.type || 'local',
     tracks: combinedTracks
   } : null;
   

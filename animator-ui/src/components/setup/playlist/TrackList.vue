@@ -23,6 +23,9 @@
           ]"
         >
           <div class="flex items-center justify-between w-full">
+            <div class="flex items-center shrink-0 pr-3" :title="$t(sourceLabelKey(track))" data-testid="track-source-icon">
+              <SourceIcon :source="resolveTrackSource(track)" />
+            </div>
             <div class="flex flex-col min-w-0 pr-4 flex-1">
               <div v-if="editingTrackIndex === index" class="flex items-center gap-2 w-full bg-slate-50 h-[60px] px-2 rounded-xl border border-slate-200 relative">
                 <div class="relative z-50 flex-1 min-w-0">
@@ -198,6 +201,8 @@
 import { ref, nextTick, onMounted, onUnmounted } from 'vue';
 import { PlayCircle, BadgeCheck, Edit3, Play, Pause, Trash2, Timer, Flag, TimerReset } from '@lucide/vue';
 import Btn from '../../ui/Btn.vue';
+import SourceIcon from '../../ui/SourceIcon.vue';
+import { TRACK_SOURCES, resolveTrackSource } from '../../../core/domain/setup/playlists/trackSources';
 import TextInput from '../../ui/TextInput.vue';
 import AudioSeekBar from '../../ui/AudioSeekBar.vue';
 import ItunesMismatchPopover from './ItunesMismatchPopover.vue';
@@ -207,6 +212,9 @@ import type { ItunesValues } from '../../../core/domain/setup/playlists/useTrack
 import type { TrackMismatchField } from '../../../core/domain/setup/types/playlist';
 import { applyItunesSuggestionToTrack, clearItunesMismatch } from '../../../core/domain/setup/playlists/useTrackCertifier';
 import { formatTimecode, parseTimecodeInput } from '../../../core/domain/music/timecodeUtils';
+
+const sourceLabelKey = (track: Track) =>
+  TRACK_SOURCES.find(s => s.id === resolveTrackSource(track))?.labelKey ?? 'playlists.source_local';
 
 const props = withDefaults(
   defineProps<{

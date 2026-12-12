@@ -1,11 +1,11 @@
 <template>
-  <div id="track-name-input" :class="playlistType === 'local' ? 'bg-amber-50/50 border-amber-100' : 'bg-blue-50/50 border-blue-100'" class="border p-5 rounded-2xl mb-8">
+  <div id="track-name-input" :class="source === 'local' ? 'bg-amber-50/50 border-amber-100' : 'bg-orange-50/50 border-orange-100'" class="border p-5 rounded-2xl mb-8">
     <div class="flex justify-between items-center mb-4">
-      <h4 v-if="playlistType === 'local'" class="font-bold text-amber-800 flex items-center gap-2 m-0"><FolderOpen class="w-4 h-4" /> {{ $t('playlists.add_local') }}</h4>
-      <h4 v-else class="font-bold text-blue-800 flex items-center gap-2 m-0"><PlusCircle class="w-4 h-4" /> {{ $t('playlists.add_sc') }}</h4>
+      <h4 v-if="source === 'local'" class="font-bold text-amber-800 flex items-center gap-2 m-0"><FolderOpen class="w-4 h-4" /> {{ $t('playlists.add_local') }}</h4>
+      <h4 v-else class="font-bold text-orange-800 flex items-center gap-2 m-0"><PlusCircle class="w-4 h-4" /> {{ $t('playlists.add_sc') }}</h4>
     </div>
     
-    <div v-if="playlistType === 'soundcloud' && !newTrack.title" class="relative mb-4 z-10">
+    <div v-if="source === 'soundcloud' && !newTrack.title" class="relative mb-4 z-10">
       <TextInput 
         id="track-search-input"
         ref="searchInputRef"
@@ -18,11 +18,11 @@
         @keydown.esc="clearSearch"
         @blur="handleSearchBlur"
         :placeholder="$t('playlists.search_sc_placeholder')" 
-        inputClass="bg-white border border-blue-100 shadow-sm px-4 py-3 rounded-xl font-medium text-foreground"
-        focusClass="focus:ring-2 focus:ring-blue-400"
+        inputClass="bg-white border border-orange-100 shadow-sm px-4 py-3 rounded-xl font-medium text-foreground"
+        focusClass="focus:ring-2 focus:ring-orange-400"
         clearable
       />
-      <div v-if="isSearching" class="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 border-2 border-blue-200 border-t-transparent rounded-full animate-spin"></div>
+      <div v-if="isSearching" class="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 border-2 border-orange-200 border-t-transparent rounded-full animate-spin"></div>
       
       <ul id="track-suggestions-list" v-if="suggestions.length > 0" class="absolute top-full left-0 right-0 mt-2 bg-white border border-[rgba(0,0,0,0.08)] rounded-xl shadow-2xl overflow-hidden max-h-[250px] overflow-y-auto z-50">
           <li 
@@ -43,7 +43,7 @@
       </ul>
     </div>
     
-    <div v-else-if="playlistType === 'local' && !newTrack.url" class="flex justify-center gap-6 py-4">
+    <div v-else-if="source === 'local' && !newTrack.url" class="flex justify-center gap-6 py-4">
       <Btn variant="primary" @click="$emit('add-local-file')">
         <FileAudio class="w-4 h-4 mr-2" /> {{ $t('playlists.import_track') }}
       </Btn>
@@ -53,9 +53,9 @@
     </div>
     
     <div v-else class="flex flex-col gap-4">
-      <div class="bg-white p-3 rounded-xl border flex items-center justify-between shadow-sm mb-4" :class="playlistType === 'local' ? 'border-amber-100' : 'border-blue-100'">
+      <div class="bg-white p-3 rounded-xl border flex items-center justify-between shadow-sm mb-4" :class="source === 'local' ? 'border-amber-100' : 'border-orange-100'">
           <div v-if="!isEditingTrack" class="flex flex-col flex-1 min-w-0 mr-4">
-              <strong class="flex items-center gap-2" :class="playlistType === 'local' ? 'text-amber-900' : 'text-blue-900'">
+              <strong class="flex items-center gap-2" :class="source === 'local' ? 'text-amber-900' : 'text-orange-900'">
                   <span class="truncate">{{ newTrack.title }}</span>
                   <span
                     v-if="newTrack.isSnippet"
@@ -80,7 +80,7 @@
                   </span>
               </strong>
               <div v-if="newTrack.artist || newTrack.year || (newTrack.startTime && newTrack.startTime > 0)" class="flex items-center gap-2 min-w-0">
-                <span v-if="newTrack.artist || newTrack.year" class="text-sm truncate" :class="playlistType === 'local' ? 'text-amber-700' : 'text-blue-700'">{{ newTrack.artist }}<template v-if="newTrack.year">{{ newTrack.artist ? ' - ' : '' }}{{ newTrack.year }}</template></span>
+                <span v-if="newTrack.artist || newTrack.year" class="text-sm truncate" :class="source === 'local' ? 'text-amber-700' : 'text-orange-700'">{{ newTrack.artist }}<template v-if="newTrack.year">{{ newTrack.artist ? ' - ' : '' }}{{ newTrack.year }}</template></span>
                 <span
                   v-if="newTrack.startTime && newTrack.startTime > 0"
                   class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200/80 text-[11px] font-mono font-bold shrink-0"
@@ -104,10 +104,10 @@
                   @blur="handleSearchBlur"
                   :placeholder="$t('playlists.search_itunes_placeholder')" 
                   inputClass="bg-white border border-slate-200 text-sm shadow-sm px-3 py-1.5 rounded-lg font-bold text-primary"
-                  focusClass="focus:border-blue-400 focus:ring-1 focus:ring-blue-400"
+                  focusClass="focus:border-orange-400 focus:ring-1 focus:ring-orange-400"
                   clearable
                 />
-                <div v-if="isSearching" class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 border-2 border-blue-200 border-t-blue-500 rounded-full animate-spin"></div>
+                <div v-if="isSearching" class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 border-2 border-orange-200 border-t-orange-500 rounded-full animate-spin"></div>
                 
                 <ul v-if="suggestions.length > 0" class="absolute top-full mt-1 left-0 right-0 bg-white border border-[rgba(0,0,0,0.08)] rounded-xl shadow-xl overflow-hidden max-h-[200px] overflow-y-auto z-50">
                     <li 
@@ -134,7 +134,7 @@
                 @keydown.enter="saveEdit"
                 @keydown.esc="cancelEdit"
                 :placeholder="$t('playlists.year_placeholder')"
-                class="w-20 bg-white border border-slate-200 text-sm shadow-sm px-2 py-1.5 rounded-lg font-bold text-primary text-center outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400 shrink-0"
+                class="w-20 bg-white border border-slate-200 text-sm shadow-sm px-2 py-1.5 rounded-lg font-bold text-primary text-center outline-none focus:border-orange-400 focus:ring-1 focus:ring-orange-400 shrink-0"
               />
               <div
                 class="relative flex items-center shrink-0"
@@ -147,14 +147,14 @@
                   @keydown.enter="saveEdit"
                   @keydown.esc="cancelEdit"
                   :placeholder="$t('playlists.start_time_placeholder')"
-                  class="w-20 bg-white border border-slate-200 text-sm shadow-sm pl-6 pr-2 py-1.5 rounded-lg font-mono font-bold text-primary text-center outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400"
+                  class="w-20 bg-white border border-slate-200 text-sm shadow-sm pl-6 pr-2 py-1.5 rounded-lg font-mono font-bold text-primary text-center outline-none focus:border-orange-400 focus:ring-1 focus:ring-orange-400"
                 />
               </div>
           </div>
           
           <div class="flex items-center gap-2 shrink-0">
               <template v-if="!isEditingTrack">
-                  <button @click="startEdit" class="text-xs text-blue-500 hover:text-blue-700 font-bold px-2 py-1 bg-blue-50 rounded-lg flex items-center gap-1 outline-none">
+                  <button @click="startEdit" class="text-xs text-orange-500 hover:text-orange-700 font-bold px-2 py-1 bg-orange-50 rounded-lg flex items-center gap-1 outline-none">
                     <Edit3 class="w-3 h-3"/> {{ $t('playlists.edit') }}
                   </button>
               </template>
@@ -168,8 +168,8 @@
           </div>
       </div>
       
-      <div class="flex gap-4" v-if="playlistType === 'soundcloud'">
-        <TextInput ref="urlInputRef" id="soundcloud-track-url" :modelValue="newTrack.url" @input="updateUrl" @keydown.enter="$emit('add-sc-track')" :placeholder="$t('playlists.sc_url')" inputClass="bg-white border border-blue-100 shadow-sm px-4 py-3 rounded-xl font-medium text-foreground" focusClass="focus:ring-2 focus:ring-blue-400" wrapperClass="flex-2" clearable @clear="updateUrl({ target: { value: '' } } as unknown as Event)" />
+      <div class="flex gap-4" v-if="source === 'soundcloud'">
+        <TextInput ref="urlInputRef" id="soundcloud-track-url" :modelValue="newTrack.url" @input="updateUrl" @keydown.enter="$emit('add-sc-track')" :placeholder="$t('playlists.sc_url')" inputClass="bg-white border border-orange-100 shadow-sm px-4 py-3 rounded-xl font-medium text-foreground" focusClass="focus:ring-2 focus:ring-orange-400" wrapperClass="flex-2" clearable @clear="updateUrl({ target: { value: '' } } as unknown as Event)" />
         <Btn id="soundcloud-add-track-btn" variant="primary" @click="$emit('add-sc-track')" :disabled="!newTrack.url.trim()">{{ $t('playlists.add') }}</Btn>
       </div>
       
@@ -202,7 +202,7 @@ import { musicManager } from '../../../services/music/MusicManager';
 import { formatTimecode, parseTimecodeInput } from '../../../core/domain/music/timecodeUtils';
 
 const props = defineProps<{
-  playlistType?: 'soundcloud' | 'local';
+  source?: 'soundcloud' | 'local';
   newTrack: Track;
   duplicateWarning: string | null;
   initialSearchQuery?: string;
@@ -319,7 +319,7 @@ const handleEnter = () => {
 let probeSeq = 0;
 watch(() => props.newTrack.url, async (newUrl) => {
   const seq = ++probeSeq;
-  if (props.playlistType === 'local') return;
+  if (props.source === 'local') return;
   if (props.newTrack.isSnippet !== undefined) {
     emit('update:newTrack', { ...props.newTrack, isSnippet: undefined });
   }
@@ -348,7 +348,7 @@ onMounted(() => {
   document.addEventListener('click', closeMismatchMenu);
   if (props.initialSearchQuery && !props.newTrack.title) {
     searchQuery.value = props.initialSearchQuery;
-    handleSearch(props.playlistType || 'soundcloud');
+    handleSearch(props.source || 'soundcloud');
   }
   if (props.autofocusSearch) {
     nextTick(() => {
@@ -359,7 +359,7 @@ onMounted(() => {
 
 const onSearchInput = () => {
   emit('reset-duplicate-warning');
-  handleSearch(isEditingTrack.value ? 'local' : (props.playlistType || 'soundcloud'));
+  handleSearch(isEditingTrack.value ? 'local' : (props.source || 'soundcloud'));
 };
 
 const applyCustomSearch = () => {
@@ -383,7 +383,7 @@ const selectSuggestion = async (item: {title: string, artist: string, year?: num
     updatedTrack.url = item.url;
   }
   
-  if (props.playlistType === 'soundcloud') {
+  if (props.source === 'soundcloud') {
     updatedTrack = await autoCertifyTrack(updatedTrack as any) as any;
   }
   

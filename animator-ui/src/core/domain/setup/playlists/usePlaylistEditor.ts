@@ -5,6 +5,7 @@ import { useDialog } from '../../general/useDialog';
 import { useI18n } from 'vue-i18n';
 import jsmediatags from 'jsmediatags';
 import { useTrackCertifier } from './useTrackCertifier';
+import { resolveTrackSource } from './trackSources';
 
 const BASE_URL = `${import.meta.env.VITE_BACKEND_URL}/api`;
 
@@ -450,7 +451,8 @@ export function usePlaylistEditor(savePlaylistsCallback: () => Promise<void>) {
   };
 
   const testTrack = async (url: string) => {
-    const source = selectedPlaylist.value?.type === 'local' ? 'local' : getUrlSource(url);
+    const matched = selectedPlaylist.value?.tracks.find(t => t.url === url);
+    const source = matched ? resolveTrackSource(matched) : getUrlSource(url);
     let id = null;
     if (source === 'youtube') id = extractYoutubeId(url);
     else if (source === 'soundcloud') id = extractSoundCloudId(url);

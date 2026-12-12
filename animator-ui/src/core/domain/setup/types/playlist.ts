@@ -26,6 +26,7 @@ export interface Track {
 export interface Playlist {
   id: string;
   name: string;
+  /** @deprecated Playlists are no longer typed: each track carries its own `source`. Kept to read legacy data. */
   type?: 'soundcloud' | 'local';
   tracks: Track[];
 }

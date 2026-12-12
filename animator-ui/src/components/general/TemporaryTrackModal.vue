@@ -10,7 +10,7 @@
       </div>
       
       <TrackAdder 
-        playlistType="soundcloud"
+        source="soundcloud"
         :newTrack="tempNewTrack"
         :initialSearchQuery="initialQuery"
         :autofocusSearch="true"

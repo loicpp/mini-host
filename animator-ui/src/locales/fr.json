@@ -147,8 +147,9 @@
     "title": "Mes Playlists",
     "subtitle": "Créez et gérez vos playlists de musiques SoundCloud pour vos Blind Tests.",
     "new_placeholder": "Nom de la nouvelle playlist...",
-    "type_soundcloud": "☁️ SoundCloud",
-    "type_local": "📁 Local (Fichiers)",
+    "source_soundcloud": "SoundCloud",
+    "source_local": "Fichiers locaux",
+    "add_track_from": "Ajouter une musique :",
     "create": "Créer",
     "empty": "Aucune playlist pour le moment.",
     "tracks": "titres",
@@ -204,7 +205,6 @@
     "generate": "Générer",
     "generate_playlist": "Générer une playlist",
     "generating": "Génération...",
-    "invalid_type": "⚠️ Type Invalide",
     "search_itunes_placeholder": "Rechercher sur iTunes (ou tapez Titre - Artiste et Entrée)",
     "theme_label": "Thème (tag Last.fm)",
     "track_count_label": "Nombre de musiques",
@@ -538,10 +538,6 @@
       "step1": {
         "title": "Nom de la playlist",
         "description": "Saisissez le nom de votre playlist ici."
-      },
-      "step2": {
-        "title": "Choix du type de playlist",
-        "description": "Vous pouvez choisir ici le type de playlist que vous souhaitez créer. Soundcloud et local sont les deux types de playlist disponibles pour le moment. Soundcloud vous permet de directement chercher une musique depuis l'application sachant que Locale vous permet d'ajouter vos propres musiques depuis votre ordinateur."
       },
       "step3": {
         "title": "Créer une playlist",

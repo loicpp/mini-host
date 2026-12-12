@@ -11,15 +11,6 @@
         clearable 
         :maxLength="50" 
       />
-      <div id="div-playlist-type" class="w-48 shrink-0">
-        <CustomSelect 
-          v-model="newPlaylistType" 
-          :options="[
-            { value: 'soundcloud', label: $t('playlists.type_soundcloud') },
-            { value: 'local', label: $t('playlists.type_local') }
-          ]"
-        />
-      </div>
       <Btn id="btn-create-playlist" variant="primary" @click="handleCreate" :disabled="!newPlaylistName.trim()">
         <Plus class="w-4 h-4 mr-2" /> {{ $t('playlists.create') }}
       </Btn>
@@ -36,9 +27,6 @@
       <div v-for="pl in playlists" :key="pl.id" class="flex items-center justify-between p-4 bg-muted/50 border border-[rgba(0,0,0,0.05)] rounded-2xl hover:bg-muted transition-colors">
         <div>
           <h4 class="font-bold text-primary text-lg m-0 flex items-center gap-2">
-            <span v-if="pl.type === 'local'" title="Playlist Locale">📁</span>
-            <span v-else-if="pl.type === 'soundcloud'" title="Playlist SoundCloud">☁️</span>
-            <span v-else title="Type de playlist invalide" class="text-red-500 font-bold">{{ $t('playlists.invalid_type') }}</span>
             {{ pl.name }}
           </h4>
           <p class="text-muted-foreground text-sm m-0">{{ pl.tracks.length }} {{ $t('playlists.tracks') }}</p>
@@ -60,7 +48,6 @@
 import { ref } from 'vue';
 import { Plus, Wand2, Edit3, Trash2 } from '@lucide/vue';
 import Btn from '../../ui/Btn.vue';
-import CustomSelect from '../../ui/CustomSelect.vue';
 import TextInput from '../../ui/TextInput.vue';
 import { Playlist } from '../../../core/domain/setup/types/playlist';
 
@@ -69,17 +56,16 @@ defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: 'create', name: string, type: 'soundcloud' | 'local'): void;
+  (e: 'create', name: string): void;
   (e: 'open-generator'): void;
   (e: 'edit', playlist: Playlist): void;
   (e: 'delete', id: string): void;
 }>();
 
 const newPlaylistName = ref('');
-const newPlaylistType = ref<'soundcloud' | 'local'>('soundcloud');
 
 const handleCreate = () => {
-  emit('create', newPlaylistName.value, newPlaylistType.value);
+  emit('create', newPlaylistName.value);
   newPlaylistName.value = '';
 };
 </script>

@@ -72,15 +72,6 @@ export const playPlaylistsSequence = (startIndex: number = 1) => {
           }
         },
         {
-          element: '#div-playlist-type',
-          popover: {
-            title: t('tutorial.playlistsSequence.step2.title'),
-            description: t('tutorial.playlistsSequence.step2.description'),
-            side: 'bottom',
-            align: 'start'
-          }
-        },
-        {
           element: '#btn-create-playlist',
           popover: {
             title: t('tutorial.playlistsSequence.step3.title'),
@@ -95,7 +86,7 @@ export const playPlaylistsSequence = (startIndex: number = 1) => {
                 if (input && input.value) {
                   tutorialState.savedPlaylistName = input.value;
                 }
-                if (!isTutorialActive.value || tutorialState.driverObj?.getActiveIndex() !== 3) {
+                if (!isTutorialActive.value || tutorialState.driverObj?.getActiveIndex() !== 2) {
                   clearInterval(interval);
                 }
               }, 100);
@@ -175,9 +166,11 @@ export const playPlaylistsSequence = (startIndex: number = 1) => {
             onPopoverRender: (popover) => {
               fixTutorialProgress(popover, tutorialState.driverObj, 1, 2);
               const checkInterval = setInterval(() => {
-                if (!isTutorialActive.value || tutorialState.driverObj?.getActiveIndex() !== 6) {
+                if (!isTutorialActive.value || tutorialState.driverObj?.getActiveIndex() !== 5) {
                   clearInterval(checkInterval); return;
                 }
+                const addSourceBtn = document.querySelector('#btn-add-source-soundcloud') as HTMLButtonElement | null;
+                if (addSourceBtn && !document.querySelector('#track-search-input')) addSourceBtn.click();
                 if (document.querySelector('#track-search-input')) {
                   clearInterval(checkInterval);
                   if (tutorialState.driverObj) tutorialState.driverObj.destroy();

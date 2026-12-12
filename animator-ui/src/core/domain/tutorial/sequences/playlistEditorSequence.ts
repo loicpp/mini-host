@@ -63,7 +63,7 @@ export const playPlaylistEditorSequence = (startIndex: number = 1) => {
             onPrevClick: () => {
               const backBtn = document.querySelector('#btn-playlist-back') as HTMLButtonElement;
               if (backBtn) backBtn.click();
-              goBackToSequence('/playlists', () => playPlaylistsSequence(6));
+              goBackToSequence('/playlists', () => playPlaylistsSequence(5));
             },
             onNextClick: () => {
               const input = document.querySelector('#track-search-input') as HTMLInputElement;
@@ -229,6 +229,10 @@ export const playPlaylistEditorSequence = (startIndex: number = 1) => {
                 console.error('Error undoing track addition:', error);
               }
               
+              // The "add track" modal closed itself after the addition: reopen it
+              (document.querySelector('#btn-add-source-soundcloud') as HTMLButtonElement | null)?.click();
+              await new Promise(resolve => setTimeout(resolve, 250));
+
               if (tutorialState.savedTrackInfo) {
                 const info = tutorialState.savedTrackInfo;
                 const searchInput = document.querySelector('#track-search-input') as HTMLInputElement;

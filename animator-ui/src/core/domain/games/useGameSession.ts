@@ -57,7 +57,7 @@ export function useGameSession() {
     gameId.value = game.gameId;
     gameSecret.value = game.secret;
     status.value = 'waiting';
-    currentSource.value = settings?.playlist?.type || 'soundcloud';
+    currentSource.value = settings?.playlist?.tracks?.[0]?.source || 'soundcloud';
     
     if (musicManager.activeProviderName !== currentSource.value) {
       try {

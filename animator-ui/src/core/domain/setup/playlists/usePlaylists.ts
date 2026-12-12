@@ -47,13 +47,12 @@ export function usePlaylists() {
     }
   };
 
-  const createPlaylist = async (name: string, type: 'soundcloud' | 'local') => {
+  const createPlaylist = async (name: string) => {
     if (!name.trim()) return;
     const newId = `pl_${Date.now()}`;
     playlists.value.push({
       id: newId,
       name: name.trim().substring(0, 50),
-      type: type,
       tracks: []
     });
     await saveToConfig();
@@ -88,7 +87,6 @@ export function usePlaylists() {
         playlists.value.push({
           id: newId,
           name: `Playlist : ${formattedTheme}`,
-          type: 'soundcloud',
           tracks: []
         });
         
